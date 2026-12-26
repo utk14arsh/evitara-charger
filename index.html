@@ -4,20 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="e Vitara" />
-  <meta name="theme-color" content="#060b14" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23060b14'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23g)' stroke-width='4' opacity='0.6'/%3E%3Cpath d='M100 32L50 100h36l-8 48 52-70H94l6-46z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0a0f18" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230a0f18'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23g)' stroke-width='4' opacity='0.6'/%3E%3Cpath d='M100 32L50 100h36l-8 48 52-70H94l6-46z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <title>e Vitara (61 kWh) Home Charging Calculator</title>
   <style>
     /* ============================================================
        Design Tokens & Base Reset (100% Offline, Zero Dependencies)
        ============================================================ */
     :root {
-      --bg-base: #060b14;
-      --bg-card: #0e1625;
-      --bg-card-elevated: #152136;
-      --bg-track: #080e1a;
+      --bg-base: #0a0f18;
+      --bg-card: #121926;
+      --bg-card-elevated: #1a2436;
+      --bg-track: #080d15;
       --border-subtle: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(148, 163, 184, 0.24);
       --text-primary: #f8fafc;
@@ -28,11 +29,11 @@
       --emerald-bright: #34d399;
       --amber: #f59e0b;
       --amber-bright: #fbbf24;
-      --sky: #0ea5e9;
-      --sky-bright: #38bdf8;
+      --sky: #38bdf8;
+      --sky-deep: #0284c7;
 
-      --radius-lg: 18px;
-      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
       --radius-sm: 9px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
     }
@@ -44,7 +45,9 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
+    html, body {
+      height: 100%;
+      margin: 0;
       background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -55,36 +58,37 @@
     body {
       min-height: 100dvh;
       background:
-        radial-gradient(ellipse 85% 38% at 50% -8%, rgba(16, 185, 129, 0.12), transparent 70%),
-        radial-gradient(ellipse 65% 35% at 95% 95%, rgba(14, 165, 233, 0.10), transparent 70%),
+        radial-gradient(ellipse 90% 35% at 50% -5%, rgba(16, 185, 129, 0.12), transparent 70%),
+        radial-gradient(ellipse 70% 35% at 95% 98%, rgba(56, 189, 248, 0.10), transparent 70%),
         var(--bg-base);
-      padding-top: max(10px, env(safe-area-inset-top));
-      padding-bottom: max(18px, env(safe-area-inset-bottom));
-      padding-left: max(12px, env(safe-area-inset-left));
-      padding-right: max(12px, env(safe-area-inset-right));
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
+    /* Full-Viewport Flex Shell (100dvh, zero wasted bottom space) */
     .app-shell {
+      min-height: 100dvh;
+      max-width: 480px;
       width: 100%;
-      max-width: 440px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 14px;
+      gap: 12px;
     }
 
     /* ============================================================
-       1. Compact Header (~32px)
+       1. Compact Header (flex: 0 0 auto)
        ============================================================ */
     .top-header {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 32px;
+      min-height: 34px;
       padding: 0 2px;
       gap: 8px;
     }
@@ -92,15 +96,15 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.22));
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
       border: 1px solid rgba(16, 185, 129, 0.35);
       display: flex;
       align-items: center;
@@ -109,37 +113,37 @@
     }
 
     .brand-icon svg {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       color: var(--emerald-bright);
     }
 
     .brand-title {
-      font-size: 16px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
       color: var(--text-primary);
       white-space: nowrap;
     }
 
     .pack-pill {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--emerald-bright);
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.28);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .delta-pill {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-secondary);
-      background: rgba(14, 22, 37, 0.9);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
       overflow: hidden;
@@ -148,28 +152,30 @@
 
     .delta-pill.is-done {
       color: var(--emerald-bright);
-      border-color: rgba(16, 185, 129, 0.32);
-      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
     }
 
     /* ============================================================
-       2. Unified 3-Slider Card (Thick Tactile Pill Sliders)
+       2. Sliders Control Card (flex: 1.2, 48px Lush Pill Sliders)
        ============================================================ */
     .sliders-card {
+      flex: 1.2;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 11px 13px 12px;
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      justify-content: space-evenly;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
     }
 
     .slider-block {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .slider-header {
@@ -180,7 +186,7 @@
     }
 
     .slider-label {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 650;
       color: var(--text-secondary);
       letter-spacing: -0.01em;
@@ -189,18 +195,18 @@
     .slider-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .step-btn {
-      height: 24px;
-      min-width: 28px;
-      padding: 0 7px;
-      border-radius: 7px;
+      height: 28px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card-elevated);
       color: var(--text-primary);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -212,32 +218,32 @@
 
     .step-btn:active {
       transform: scale(0.92);
-      background: #1e2d47;
+      background: #24324a;
     }
 
     .slider-value {
-      font-size: 15.5px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      min-width: 52px;
+      min-width: 56px;
       text-align: center;
     }
 
     .slider-value.emerald { color: var(--emerald-bright); }
     .slider-value.amber   { color: var(--amber-bright); }
-    .slider-value.sky     { color: var(--sky-bright); min-width: 60px; }
+    .slider-value.sky     { color: var(--sky); min-width: 68px; }
 
-    /* Thick Pill Range Input (~36px tall) */
+    /* Thick 48px Pill Range Input */
     .pill-slider-wrap {
       position: relative;
-      height: 36px;
+      height: 48px;
       border-radius: 999px;
       background: var(--bg-track);
       border: 1px solid var(--border-strong);
       overflow: hidden;
       display: flex;
       align-items: center;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.52);
     }
 
     .pill-fill {
@@ -252,15 +258,18 @@
     }
 
     .pill-fill.emerald {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.42), rgba(16, 185, 129, 0.92));
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.92));
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
     }
 
     .pill-fill.amber {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.42), rgba(245, 158, 11, 0.92));
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(245, 158, 11, 0.92));
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
 
     .pill-fill.sky {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.42), rgba(14, 165, 233, 0.92));
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.40), rgba(56, 189, 248, 0.95));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
     }
 
     input[type="range"].pill-range {
@@ -269,12 +278,12 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      height: 36px;
+      height: 48px;
       background: transparent;
       cursor: pointer;
       touch-action: pan-y;
       margin: 0;
-      padding: 0 3px;
+      padding: 0 4px;
     }
 
     input[type="range"].pill-range:focus {
@@ -285,12 +294,12 @@
     input[type="range"].pill-range::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 30px;
-      height: 30px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid rgba(15, 23, 42, 0.25);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(15, 23, 42, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4);
       cursor: grab;
       transition: transform 0.1s ease;
     }
@@ -302,12 +311,12 @@
 
     /* Firefox Thumb */
     input[type="range"].pill-range::-moz-range-thumb {
-      width: 30px;
-      height: 30px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid rgba(15, 23, 42, 0.25);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+      border: 2px solid rgba(15, 23, 42, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
       cursor: grab;
     }
 
@@ -317,25 +326,27 @@
     }
 
     /* ============================================================
-       3. Strict 2x2 Metrics Grid
+       3. 2x2 Metrics Grid (flex: 1.35, stretched full rows)
        ============================================================ */
     .metrics-grid {
+      flex: 1.35;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
     }
 
     .metric-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 10px 11px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 98px;
-      gap: 4px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      min-height: 112px;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
     }
 
     .metric-top {
@@ -346,7 +357,7 @@
     }
 
     .metric-label {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 750;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -357,22 +368,28 @@
     }
 
     .day-badge {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
-      color: var(--sky-bright);
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(14, 165, 233, 0.28);
-      padding: 1px 6px;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
+    .metric-center {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .metric-value {
-      font-size: 22px;
+      font-size: 27px;
       font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -381,9 +398,17 @@
 
     .metric-value.emerald { color: var(--emerald-bright); }
 
+    .metric-net-note {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--amber-bright);
+      min-height: 13px;
+      opacity: 0.9;
+    }
+
     .metric-sub {
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -394,9 +419,8 @@
     .card-footer-row {
       display: flex;
       align-items: center;
-      gap: 4px;
-      margin-top: 2px;
-      min-height: 24px;
+      gap: 5px;
+      min-height: 28px;
     }
 
     /* Ready By: Custom Start Time Picker */
@@ -404,7 +428,7 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       max-width: 100%;
     }
 
@@ -413,13 +437,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 7px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
       background: var(--bg-card-elevated);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 650;
       cursor: pointer;
       overflow: hidden;
@@ -428,7 +452,7 @@
     .start-pill.is-custom {
       color: var(--amber-bright);
       border-color: rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.10);
+      background: rgba(245, 158, 11, 0.12);
     }
 
     .start-time-input {
@@ -442,13 +466,13 @@
     }
 
     .now-reset-btn {
-      height: 24px;
-      padding: 0 7px;
-      border-radius: 7px;
-      border: 1px solid rgba(14, 165, 233, 0.35);
-      background: rgba(14, 165, 233, 0.14);
-      color: var(--sky-bright);
-      font-size: 10px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--sky);
+      font-size: 11px;
       font-weight: 750;
       font-family: inherit;
       cursor: pointer;
@@ -464,16 +488,16 @@
     .tariff-inline {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-secondary);
     }
 
     .tariff-input-box {
-      width: 40px;
-      height: 22px;
-      border-radius: 6px;
+      width: 44px;
+      height: 26px;
+      border-radius: 7px;
       background: var(--bg-track);
       border: 1px solid var(--border-strong);
       display: inline-flex;
@@ -487,8 +511,8 @@
     }
 
     .tariff-input {
-      width: 54px;
-      height: 30px;
+      width: 58px;
+      height: 34px;
       border: none;
       background: transparent;
       color: var(--text-primary);
@@ -496,26 +520,26 @@
       font-size: 16px; /* >=16px prevents iOS Safari auto-zoom */
       font-weight: 750;
       text-align: center;
-      transform: scale(0.72);
+      transform: scale(0.76);
       transform-origin: center;
       outline: none;
     }
 
     /* Energy to Add: +10% AC Loss Toggle Pill */
     .loss-pill-btn {
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 7px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card-elevated);
       color: var(--text-secondary);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: all 0.15s ease;
     }
 
@@ -535,32 +559,44 @@
 
     .loss-pill-btn.active .loss-dot {
       background: var(--amber-bright);
-      box-shadow: 0 0 6px rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.85);
     }
 
     /* ============================================================
-       4. Quick Speed Comparison (Below the Fold)
+       4. Quick Speed Comparison (flex: 0 0 auto, anchored bottom)
        ============================================================ */
     .comparison-section {
-      margin-top: 4px;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
     }
 
     .section-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 750;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
-      padding-left: 2px;
+    }
+
+    .section-hint {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
     }
 
     @media (max-width: 340px) {
@@ -572,8 +608,8 @@
     .compare-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 9px 6px;
+      border-radius: 13px;
+      padding: 10px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -590,7 +626,7 @@
     }
 
     .compare-card.active {
-      background: rgba(14, 165, 233, 0.13);
+      background: rgba(56, 189, 248, 0.14);
       border-color: rgba(56, 189, 248, 0.55);
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
@@ -598,11 +634,11 @@
     .compare-kw {
       font-size: 11px;
       font-weight: 800;
-      color: var(--sky-bright);
+      color: var(--sky);
     }
 
     .compare-time {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -621,25 +657,25 @@
       <div class="brand-group">
         <div class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
           </svg>
         </div>
-        <span class="brand-title">e Vitara</span>
+        <h1 class="brand-title">e Vitara</h1>
         <span class="pack-pill">61 kWh</span>
       </div>
       <div id="deltaPill" class="delta-pill tabular-nums">30% → 100% (+70%)</div>
     </header>
 
-    <!-- 2. Unified 3-Slider Card -->
+    <!-- 2. Sliders Control Card (Current SOC, Target SOC, Charger Power) -->
     <section class="sliders-card" aria-label="Charging Parameters">
-      <!-- a) Current SOC -->
+      <!-- Current SOC Slider -->
       <div class="slider-block">
         <div class="slider-header">
-          <label for="currentSocRange" class="slider-label">Current SOC</label>
+          <label class="slider-label" for="currentSocRange">Current SOC</label>
           <div class="slider-controls">
-            <button type="button" class="step-btn" id="currentMinusBtn" aria-label="Decrease Current SOC by 5%">-5</button>
+            <button type="button" id="currentMinusBtn" class="step-btn" aria-label="Decrease current SOC by 5 percent">-5</button>
             <span id="currentSocVal" class="slider-value emerald tabular-nums">30%</span>
-            <button type="button" class="step-btn" id="currentPlusBtn" aria-label="Increase Current SOC by 5%">+5</button>
+            <button type="button" id="currentPlusBtn" class="step-btn" aria-label="Increase current SOC by 5 percent">+5</button>
           </div>
         </div>
         <div class="pill-slider-wrap">
@@ -652,19 +688,19 @@
             max="100"
             step="1"
             value="30"
-            aria-label="Current State of Charge percentage"
+            aria-label="Current battery state of charge percentage"
           />
         </div>
       </div>
 
-      <!-- b) Target SOC (Middle Slider) -->
+      <!-- Target SOC Slider -->
       <div class="slider-block">
         <div class="slider-header">
-          <label for="targetSocRange" class="slider-label">Target SOC</label>
+          <label class="slider-label" for="targetSocRange">Target SOC</label>
           <div class="slider-controls">
-            <button type="button" class="step-btn" id="targetMinusBtn" aria-label="Decrease Target SOC by 5%">-5</button>
+            <button type="button" id="targetMinusBtn" class="step-btn" aria-label="Decrease target SOC by 5 percent">-5</button>
             <span id="targetSocVal" class="slider-value amber tabular-nums">100%</span>
-            <button type="button" class="step-btn" id="targetPlusBtn" aria-label="Increase Target SOC by 5%">+5</button>
+            <button type="button" id="targetPlusBtn" class="step-btn" aria-label="Increase target SOC by 5 percent">+5</button>
           </div>
         </div>
         <div class="pill-slider-wrap">
@@ -677,19 +713,19 @@
             max="100"
             step="1"
             value="100"
-            aria-label="Target State of Charge percentage"
+            aria-label="Target battery state of charge percentage"
           />
         </div>
       </div>
 
-      <!-- c) Charger Power -->
+      <!-- Charger Power Slider -->
       <div class="slider-block">
         <div class="slider-header">
-          <label for="powerRange" class="slider-label">Charger Power</label>
+          <label class="slider-label" for="powerRange">Charger Power</label>
           <div class="slider-controls">
-            <button type="button" class="step-btn" id="powerMinusBtn" aria-label="Decrease Charger Power by 0.5 kW">-</button>
+            <button type="button" id="powerMinusBtn" class="step-btn" aria-label="Decrease charger power by 0.5 kW">-</button>
             <span id="powerVal" class="slider-value sky tabular-nums">7.5 kW</span>
-            <button type="button" class="step-btn" id="powerPlusBtn" aria-label="Increase Charger Power by 0.5 kW">+</button>
+            <button type="button" id="powerPlusBtn" class="step-btn" aria-label="Increase charger power by 0.5 kW">+</button>
           </div>
         </div>
         <div class="pill-slider-wrap">
@@ -702,13 +738,13 @@
             max="7.5"
             step="0.5"
             value="7.5"
-            aria-label="Wall Charger Power Output in kW"
+            aria-label="Wall charger power output in kilowatts"
           />
         </div>
       </div>
     </section>
 
-    <!-- 3. Strict 2x2 Metrics Grid -->
+    <!-- 3. 2x2 Metrics Grid -->
     <section class="metrics-grid" aria-label="Charging Estimates">
       <!-- Card 1: TIME TO [TARGET]% -->
       <div class="metric-card">
@@ -716,7 +752,7 @@
           <span id="timeCardLabel" class="metric-label">TIME TO 100%</span>
         </div>
         <div id="durationValue" class="metric-value emerald tabular-nums">5h 42m</div>
-        <div id="durationSub" class="metric-sub tabular-nums">+70% at 7.5 kW</div>
+        <div id="durationSub" class="metric-sub tabular-nums">+12.3% / hr</div>
       </div>
 
       <!-- Card 2: READY BY -->
@@ -732,7 +768,7 @@
               <span id="startPillText">Start: Now</span>
               <input id="startTimeInput" class="start-time-input" type="time" aria-label="Custom charging start time" />
             </label>
-            <button type="button" id="resetNowBtn" class="now-reset-btn">Now</button>
+            <button type="button" id="resetNowBtn" class="now-reset-btn" aria-label="Reset start time to now">× Now</button>
           </div>
         </div>
       </div>
@@ -768,7 +804,10 @@
         <div class="metric-top">
           <span class="metric-label">ENERGY TO ADD</span>
         </div>
-        <div id="energyValue" class="metric-value tabular-nums">42.7 kWh</div>
+        <div class="metric-center">
+          <div id="energyValue" class="metric-value tabular-nums">42.7 kWh</div>
+          <div id="energyNetNote" class="metric-net-note tabular-nums"></div>
+        </div>
         <div class="card-footer-row">
           <button type="button" id="lossToggleBtn" class="loss-pill-btn" aria-pressed="false">
             <span class="loss-dot" aria-hidden="true"></span>
@@ -780,7 +819,10 @@
 
     <!-- 4. Quick Speed Comparison -->
     <section class="comparison-section" aria-label="Quick Speed Comparison">
-      <div class="section-title">Quick Speed Comparison</div>
+      <div class="section-header-row">
+        <span class="section-title">QUICK COMPARISON</span>
+        <span class="section-hint">Tap to apply</span>
+      </div>
       <div id="compareGrid" class="compare-grid"></div>
     </section>
   </main>
@@ -789,378 +831,438 @@
     (function () {
       'use strict';
 
-      // ============================================================
-      // Constants & Persistent State
-      // ============================================================
-      const BATTERY_CAPACITY_KWH = 61;
-      const STORAGE_KEY = 'evitara_charge_calc_v3';
-      const COMPARE_SPEEDS = [1.5, 3.0, 5.0, 7.5];
+      function initApp() {
+        // ============================================================
+        // Constants & Persistent State
+        // ============================================================
+        const BATTERY_CAPACITY_KWH = 61;
+        const STORAGE_KEY = 'evitara_charge_calc_v3';
+        const COMPARE_SPEEDS = [1.5, 3.0, 5.0, 7.5];
 
-      const state = {
-        currentSoc: 30,
-        targetSoc: 100,
-        powerKw: 7.5,
-        tariff: 8,
-        includeLoss: false,
-        customStartTime: '' // HH:MM string or empty for live "Now"
-      };
+        const state = {
+          currentSoc: 30,
+          targetSoc: 100,
+          powerKw: 7.5,
+          tariff: 8,
+          includeLoss: false,
+          customStartTime: '' // HH:MM string or empty for live "Now"
+        };
 
-      // ============================================================
-      // DOM References
-      // ============================================================
-      const el = {
-        deltaPill: document.getElementById('deltaPill'),
+        // ============================================================
+        // DOM References
+        // ============================================================
+        const el = {
+          deltaPill: document.getElementById('deltaPill'),
 
-        currentSocRange: document.getElementById('currentSocRange'),
-        currentSocFill: document.getElementById('currentSocFill'),
-        currentSocVal: document.getElementById('currentSocVal'),
-        currentMinusBtn: document.getElementById('currentMinusBtn'),
-        currentPlusBtn: document.getElementById('currentPlusBtn'),
+          currentSocRange: document.getElementById('currentSocRange'),
+          currentSocFill: document.getElementById('currentSocFill'),
+          currentSocVal: document.getElementById('currentSocVal'),
+          currentMinusBtn: document.getElementById('currentMinusBtn'),
+          currentPlusBtn: document.getElementById('currentPlusBtn'),
 
-        targetSocRange: document.getElementById('targetSocRange'),
-        targetSocFill: document.getElementById('targetSocFill'),
-        targetSocVal: document.getElementById('targetSocVal'),
-        targetMinusBtn: document.getElementById('targetMinusBtn'),
-        targetPlusBtn: document.getElementById('targetPlusBtn'),
+          targetSocRange: document.getElementById('targetSocRange'),
+          targetSocFill: document.getElementById('targetSocFill'),
+          targetSocVal: document.getElementById('targetSocVal'),
+          targetMinusBtn: document.getElementById('targetMinusBtn'),
+          targetPlusBtn: document.getElementById('targetPlusBtn'),
 
-        powerRange: document.getElementById('powerRange'),
-        powerFill: document.getElementById('powerFill'),
-        powerVal: document.getElementById('powerVal'),
-        powerMinusBtn: document.getElementById('powerMinusBtn'),
-        powerPlusBtn: document.getElementById('powerPlusBtn'),
+          powerRange: document.getElementById('powerRange'),
+          powerFill: document.getElementById('powerFill'),
+          powerVal: document.getElementById('powerVal'),
+          powerMinusBtn: document.getElementById('powerMinusBtn'),
+          powerPlusBtn: document.getElementById('powerPlusBtn'),
 
-        timeCardLabel: document.getElementById('timeCardLabel'),
-        durationValue: document.getElementById('durationValue'),
-        durationSub: document.getElementById('durationSub'),
+          timeCardLabel: document.getElementById('timeCardLabel'),
+          durationValue: document.getElementById('durationValue'),
+          durationSub: document.getElementById('durationSub'),
 
-        dayBadge: document.getElementById('dayBadge'),
-        readyByValue: document.getElementById('readyByValue'),
-        startPill: document.getElementById('startPill'),
-        startPillText: document.getElementById('startPillText'),
-        startTimeInput: document.getElementById('startTimeInput'),
-        resetNowBtn: document.getElementById('resetNowBtn'),
+          dayBadge: document.getElementById('dayBadge'),
+          readyByValue: document.getElementById('readyByValue'),
+          startPill: document.getElementById('startPill'),
+          startPillText: document.getElementById('startPillText'),
+          startTimeInput: document.getElementById('startTimeInput'),
+          resetNowBtn: document.getElementById('resetNowBtn'),
 
-        costValue: document.getElementById('costValue'),
-        tariffInput: document.getElementById('tariffInput'),
+          costValue: document.getElementById('costValue'),
+          tariffInput: document.getElementById('tariffInput'),
 
-        energyValue: document.getElementById('energyValue'),
-        lossToggleBtn: document.getElementById('lossToggleBtn'),
+          energyValue: document.getElementById('energyValue'),
+          energyNetNote: document.getElementById('energyNetNote'),
+          lossToggleBtn: document.getElementById('lossToggleBtn'),
 
-        compareGrid: document.getElementById('compareGrid')
-      };
+          compareGrid: document.getElementById('compareGrid')
+        };
 
-      // ============================================================
-      // Helpers
-      // ============================================================
-      function clamp(val, min, max) {
-        return Math.min(max, Math.max(min, val));
-      }
+        // Verify critical elements exist before binding events
+        if (!el.currentSocRange || !el.targetSocRange || !el.powerRange) {
+          console.error('Calculator controls failed to mount.');
+          return;
+        }
 
-      function snapPower(val) {
-        return clamp(Math.round(val * 2) / 2, 1.5, 7.5);
-      }
+        // ============================================================
+        // Utility & Formatting Helpers
+        // ============================================================
+        function clamp(val, min, max) {
+          return Math.min(max, Math.max(min, val));
+        }
 
-      function formatDuration(hours) {
-        if (hours <= 0.0001) return '0m';
-        const totalMinutes = Math.round(hours * 60);
-        const h = Math.floor(totalMinutes / 60);
-        const m = totalMinutes % 60;
-        if (h === 0) return m + 'm';
-        if (m === 0) return h + 'h';
-        return h + 'h ' + m + 'm';
-      }
+        function roundToHalf(val) {
+          return Math.round(val * 2) / 2;
+        }
 
-      function format12Hour(date) {
-        let hours = date.getHours();
-        const minutes = date.getMinutes();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12;
-        if (hours === 0) hours = 12;
-        return hours + ':' + String(minutes).padStart(2, '0') + ' ' + ampm;
-      }
+        function formatDuration(hours) {
+          const totalMinutes = Math.round(hours * 60);
+          if (totalMinutes <= 0) return '0m';
+          const h = Math.floor(totalMinutes / 60);
+          const m = totalMinutes % 60;
+          if (h === 0) return m + 'm';
+          if (m === 0) return h + 'h';
+          return h + 'h ' + m + 'm';
+        }
 
-      function formatDayBadge(targetDate, baseDate) {
-        const startDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-        const endDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-        const diffDays = Math.round((endDay - startDay) / 86400000);
-        if (diffDays === 0) return 'Today';
-        if (diffDays === 1) return 'Tomorrow';
-        return targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      }
+        function formatTime12h(date) {
+          let hours = date.getHours();
+          const minutes = date.getMinutes();
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          hours = hours % 12;
+          if (hours === 0) hours = 12;
+          const minStr = minutes < 10 ? '0' + minutes : String(minutes);
+          return hours + ':' + minStr + ' ' + ampm;
+        }
 
-      function formatRupees(amount) {
-        if (amount <= 0) return '₹0';
-        const rounded = Math.round(amount * 100) / 100;
-        const isWhole = Math.abs(rounded - Math.round(rounded)) < 0.005;
-        return '₹' + rounded.toLocaleString('en-IN', {
-          minimumFractionDigits: isWhole ? 0 : 2,
-          maximumFractionDigits: isWhole ? 0 : 2
-        });
-      }
+        function formatDayBadge(endDate) {
+          const now = new Date();
+          const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const endStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+          const diffDays = Math.round((endStart - todayStart) / 86400000);
 
-      function getStartDate() {
-        const now = new Date();
-        if (!state.customStartTime) return now;
-        const parts = state.customStartTime.split(':');
-        if (parts.length !== 2) return now;
-        const hh = parseInt(parts[0], 10);
-        const mm = parseInt(parts[1], 10);
-        if (isNaN(hh) || isNaN(mm)) return now;
-        const custom = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-        return custom;
-      }
+          if (diffDays === 0) return 'Today';
+          if (diffDays === 1) return 'Tomorrow';
+          if (diffDays === -1) return 'Yesterday';
+          return endDate.toLocaleDateString(undefined, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short'
+          });
+        }
 
-      // ============================================================
-      // Persistence & URL Query Params
-      // ============================================================
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (typeof parsed.currentSoc === 'number') state.currentSoc = clamp(Math.round(parsed.currentSoc), 0, 100);
-            if (typeof parsed.targetSoc === 'number') state.targetSoc = clamp(Math.round(parsed.targetSoc), 0, 100);
-            if (typeof parsed.powerKw === 'number') state.powerKw = snapPower(parsed.powerKw);
-            if (typeof parsed.tariff === 'number' && parsed.tariff >= 0) state.tariff = parsed.tariff;
-            if (typeof parsed.includeLoss === 'boolean') state.includeLoss = parsed.includeLoss;
+        function formatCurrency(amount) {
+          const rounded = Math.round(amount);
+          try {
+            return '₹' + rounded.toLocaleString('en-IN');
+          } catch (err) {
+            return '₹' + String(rounded);
           }
-        } catch (e) {
-          // Ignore storage errors in restricted environments
         }
 
-        // Apply optional URL parameters (?soc=35&target=80&kw=7.5)
-        try {
-          const params = new URLSearchParams(window.location.search);
-          if (params.has('soc')) {
-            const soc = parseFloat(params.get('soc'));
-            if (!isNaN(soc)) state.currentSoc = clamp(Math.round(soc), 0, 100);
+        function getStartDate() {
+          const now = new Date();
+          if (!state.customStartTime) return now;
+          const parts = state.customStartTime.split(':');
+          if (parts.length !== 2) return now;
+          const h = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10);
+          if (Number.isNaN(h) || Number.isNaN(m)) return now;
+          return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+        }
+
+        function setPillFill(fillEl, value, min, max, emptyAtMin) {
+          if (!fillEl) return;
+          const ratio = clamp((value - min) / (max - min), 0, 1);
+          if (emptyAtMin && ratio <= 0) {
+            fillEl.style.width = '0%';
+          } else {
+            fillEl.style.width = 'calc(44px + (100% - 44px) * ' + ratio.toFixed(4) + ')';
           }
-          if (params.has('target')) {
-            const target = parseFloat(params.get('target'));
-            if (!isNaN(target)) state.targetSoc = clamp(Math.round(target), 0, 100);
+        }
+
+        // ============================================================
+        // Persistence & URL Parameter Auto-Fill
+        // ============================================================
+        function saveState() {
+          try {
+            const payload = {
+              currentSoc: state.currentSoc,
+              targetSoc: state.targetSoc,
+              powerKw: state.powerKw,
+              tariff: state.tariff,
+              includeLoss: state.includeLoss
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (err) {
+            // Ignore storage errors in private browsing or sandboxed iframes
           }
-          if (params.has('kw')) {
-            const kw = parseFloat(params.get('kw'));
-            if (!isNaN(kw)) state.powerKw = snapPower(kw);
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (typeof parsed.currentSoc === 'number' && !Number.isNaN(parsed.currentSoc)) {
+                state.currentSoc = clamp(Math.round(parsed.currentSoc), 0, 100);
+              }
+              if (typeof parsed.targetSoc === 'number' && !Number.isNaN(parsed.targetSoc)) {
+                state.targetSoc = clamp(Math.round(parsed.targetSoc), 0, 100);
+              }
+              if (typeof parsed.powerKw === 'number' && !Number.isNaN(parsed.powerKw)) {
+                state.powerKw = clamp(roundToHalf(parsed.powerKw), 1.5, 7.5);
+              }
+              if (typeof parsed.tariff === 'number' && !Number.isNaN(parsed.tariff) && parsed.tariff >= 0) {
+                state.tariff = parsed.tariff;
+              }
+              if (typeof parsed.includeLoss === 'boolean') {
+                state.includeLoss = parsed.includeLoss;
+              }
+            }
+          } catch (err) {
+            // Fallback to defaults if storage is inaccessible
           }
-        } catch (e) {
-          // Ignore malformed URL params
+
+          try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('soc')) {
+              const soc = parseFloat(params.get('soc'));
+              if (!Number.isNaN(soc)) {
+                state.currentSoc = clamp(Math.round(soc), 0, 100);
+              }
+            }
+            if (params.has('target')) {
+              const target = parseFloat(params.get('target'));
+              if (!Number.isNaN(target)) {
+                state.targetSoc = clamp(Math.round(target), 0, 100);
+              }
+            }
+            if (params.has('kw')) {
+              const kw = parseFloat(params.get('kw'));
+              if (!Number.isNaN(kw)) {
+                state.powerKw = clamp(roundToHalf(kw), 1.5, 7.5);
+              }
+            }
+          } catch (err) {
+            // Ignore malformed query parameters
+          }
+
+          if (state.targetSoc < state.currentSoc) {
+            state.targetSoc = state.currentSoc;
+          }
         }
 
-        // Enforce invariant: targetSoc >= currentSoc
-        if (state.currentSoc > state.targetSoc) {
-          state.targetSoc = state.currentSoc;
-        }
-      }
+        // ============================================================
+        // Main Render Loop
+        // ============================================================
+        function render() {
+          const deltaPercent = Math.max(0, state.targetSoc - state.currentSoc);
+          const netKwh = (deltaPercent / 100) * BATTERY_CAPACITY_KWH;
+          const lossFactor = state.includeLoss ? 1.10 : 1.0;
+          const totalKwh = netKwh * lossFactor;
+          const durationHours = state.powerKw > 0 ? (totalKwh / state.powerKw) : 0;
+          const estimatedCost = totalKwh * state.tariff;
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            currentSoc: state.currentSoc,
-            targetSoc: state.targetSoc,
-            powerKw: state.powerKw,
-            tariff: state.tariff,
-            includeLoss: state.includeLoss
-          }));
-        } catch (e) {
-          // Ignore storage quota errors
-        }
-      }
+          const startDate = getStartDate();
+          const endDate = new Date(startDate.getTime() + durationHours * 3600000);
 
-      // ============================================================
-      // Smart Slider Synchronization
-      // ============================================================
-      function setCurrentSoc(newVal) {
-        const clamped = clamp(Math.round(newVal), 0, 100);
-        state.currentSoc = clamped;
-        if (state.currentSoc > state.targetSoc) {
-          state.targetSoc = state.currentSoc;
-        }
-        saveState();
-        render();
-      }
+          // 1. Header Delta Pill
+          if (deltaPercent === 0) {
+            el.deltaPill.textContent = state.currentSoc === 100
+              ? 'Fully Charged'
+              : 'At Target (' + state.targetSoc + '%)';
+            el.deltaPill.classList.add('is-done');
+          } else {
+            el.deltaPill.textContent = state.currentSoc + '% → ' + state.targetSoc + '% (+' + deltaPercent + '%)';
+            el.deltaPill.classList.remove('is-done');
+          }
 
-      function setTargetSoc(newVal) {
-        const clamped = clamp(Math.round(newVal), 0, 100);
-        state.targetSoc = clamped;
-        if (state.targetSoc < state.currentSoc) {
-          state.currentSoc = state.targetSoc;
-        }
-        saveState();
-        render();
-      }
+          // 2. Sync Sliders & Pill Fills
+          el.currentSocRange.value = String(state.currentSoc);
+          el.currentSocVal.textContent = state.currentSoc + '%';
+          setPillFill(el.currentSocFill, state.currentSoc, 0, 100, true);
 
-      function setPowerKw(newVal) {
-        state.powerKw = snapPower(newVal);
-        saveState();
-        render();
-      }
+          el.targetSocRange.value = String(state.targetSoc);
+          el.targetSocVal.textContent = state.targetSoc + '%';
+          setPillFill(el.targetSocFill, state.targetSoc, 0, 100, true);
 
-      // ============================================================
-      // Render UI
-      // ============================================================
-      function updateSliderFill(fillEl, value, min, max) {
-        const pct = ((value - min) / (max - min)) * 100;
-        // Keep fill visually aligned under the 30px thumb
-        fillEl.style.width = clamp(pct, 0, 100) + '%';
-      }
+          el.powerRange.value = String(state.powerKw);
+          el.powerVal.textContent = state.powerKw.toFixed(1) + ' kW';
+          setPillFill(el.powerFill, state.powerKw, 1.5, 7.5, false);
 
-      function render() {
-        const deltaPercent = Math.max(0, state.targetSoc - state.currentSoc);
-        const netKwh = BATTERY_CAPACITY_KWH * (deltaPercent / 100);
-        const totalKwh = state.includeLoss ? netKwh * 1.10 : netKwh;
-        const durationHours = totalKwh / state.powerKw;
-        const startDate = getStartDate();
-        const completionDate = new Date(startDate.getTime() + durationHours * 3600 * 1000);
-        const cost = totalKwh * state.tariff;
+          // 3. Metrics Grid
+          el.timeCardLabel.textContent = 'TIME TO ' + state.targetSoc + '%';
+          const effectiveKw = state.includeLoss ? (state.powerKw / 1.10) : state.powerKw;
+          const pctPerHour = (effectiveKw / BATTERY_CAPACITY_KWH) * 100;
+          if (deltaPercent === 0) {
+            el.durationValue.textContent = '0m';
+            el.durationSub.textContent = 'At target SOC';
+          } else {
+            el.durationValue.textContent = formatDuration(durationHours);
+            el.durationSub.textContent = '+' + pctPerHour.toFixed(1) + '% / hr';
+          }
 
-        // 1. Header Delta Pill
-        if (deltaPercent === 0) {
-          el.deltaPill.textContent = state.currentSoc === 100 ? 'Fully Charged' : 'At Target (' + state.targetSoc + '%)';
-          el.deltaPill.classList.add('is-done');
-        } else {
-          el.deltaPill.textContent = state.currentSoc + '% → ' + state.targetSoc + '% (+' + deltaPercent + '%)';
-          el.deltaPill.classList.remove('is-done');
-        }
+          if (deltaPercent === 0) {
+            el.readyByValue.textContent = 'Ready';
+            el.dayBadge.textContent = 'Done';
+          } else {
+            el.readyByValue.textContent = formatTime12h(endDate);
+            el.dayBadge.textContent = formatDayBadge(endDate);
+          }
 
-        // 2. Sliders & Values
-        el.currentSocRange.value = state.currentSoc;
-        el.currentSocVal.textContent = state.currentSoc + '%';
-        updateSliderFill(el.currentSocFill, state.currentSoc, 0, 100);
+          if (state.customStartTime) {
+            el.startPill.classList.add('is-custom');
+            el.startPillText.textContent = 'Start: ' + formatTime12h(startDate);
+            el.resetNowBtn.classList.add('visible');
+          } else {
+            el.startPill.classList.remove('is-custom');
+            el.startPillText.textContent = 'Start: Now';
+            el.resetNowBtn.classList.remove('visible');
+          }
 
-        el.targetSocRange.value = state.targetSoc;
-        el.targetSocVal.textContent = state.targetSoc + '%';
-        updateSliderFill(el.targetSocFill, state.targetSoc, 0, 100);
+          el.costValue.textContent = formatCurrency(estimatedCost);
+          if (document.activeElement !== el.tariffInput) {
+            el.tariffInput.value = String(state.tariff);
+          }
 
-        el.powerRange.value = state.powerKw;
-        el.powerVal.textContent = state.powerKw.toFixed(1) + ' kW';
-        updateSliderFill(el.powerFill, state.powerKw, 1.5, 7.5);
+          el.energyValue.textContent = totalKwh.toFixed(1) + ' kWh';
+          el.energyNetNote.textContent = (state.includeLoss && deltaPercent > 0)
+            ? (netKwh.toFixed(1) + ' kWh net')
+            : '';
+          el.lossToggleBtn.classList.toggle('active', state.includeLoss);
+          el.lossToggleBtn.setAttribute('aria-pressed', String(state.includeLoss));
 
-        // 3. Metrics Grid
-        // Card 1: TIME TO [TARGET]%
-        el.timeCardLabel.textContent = 'TIME TO ' + state.targetSoc + '%';
-        if (deltaPercent === 0) {
-          el.durationValue.textContent = '0m';
-          el.durationSub.textContent = 'At target SOC';
-        } else {
-          el.durationValue.textContent = formatDuration(durationHours);
-          el.durationSub.textContent = '+' + deltaPercent + '% at ' + state.powerKw.toFixed(1) + ' kW';
+          // 4. Quick Speed Comparison Strip
+          el.compareGrid.innerHTML = COMPARE_SPEEDS.map(function (speed) {
+            const isActive = Math.abs(speed - state.powerKw) < 0.01;
+            const speedHours = speed > 0 ? (totalKwh / speed) : 0;
+            const speedEnd = new Date(startDate.getTime() + speedHours * 3600000);
+            const timeLabel = deltaPercent === 0 ? '0m' : formatDuration(speedHours);
+            const clockLabel = deltaPercent === 0 ? 'Ready' : formatTime12h(speedEnd);
+
+            return (
+              '<button type="button" class="compare-card' + (isActive ? ' active' : '') + '" data-kw="' + speed + '">' +
+                '<span class="compare-kw tabular-nums">' + speed.toFixed(1) + ' kW</span>' +
+                '<span class="compare-time tabular-nums">' + timeLabel + '</span>' +
+                '<span class="compare-clock tabular-nums">' + clockLabel + '</span>' +
+              '</button>'
+            );
+          }).join('');
         }
 
-        // Card 2: READY BY
-        el.readyByValue.textContent = format12Hour(completionDate);
-        el.dayBadge.textContent = formatDayBadge(completionDate, startDate);
-
-        if (state.customStartTime) {
-          el.startPillText.textContent = 'Start: ' + format12Hour(startDate);
-          el.startPill.classList.add('is-custom');
-          el.resetNowBtn.classList.add('visible');
-        } else {
-          el.startPillText.textContent = 'Start: Now';
-          el.startPill.classList.remove('is-custom');
-          el.resetNowBtn.classList.remove('visible');
-        }
-
-        // Card 3: EST. COST
-        el.costValue.textContent = formatRupees(cost);
-        if (document.activeElement !== el.tariffInput) {
-          el.tariffInput.value = state.tariff;
-        }
-
-        // Card 4: ENERGY TO ADD
-        el.energyValue.textContent = totalKwh.toFixed(1) + ' kWh';
-        el.lossToggleBtn.classList.toggle('active', state.includeLoss);
-        el.lossToggleBtn.setAttribute('aria-pressed', String(state.includeLoss));
-
-        // 4. Quick Speed Comparison
-        el.compareGrid.innerHTML = COMPARE_SPEEDS.map(function (kw) {
-          const hrs = totalKwh / kw;
-          const end = new Date(startDate.getTime() + hrs * 3600 * 1000);
-          const isActive = Math.abs(state.powerKw - kw) < 0.01;
-          return (
-            '<button type="button" class="compare-card' + (isActive ? ' active' : '') + '" data-kw="' + kw + '">' +
-              '<span class="compare-kw tabular-nums">' + kw.toFixed(1) + ' kW</span>' +
-              '<span class="compare-time tabular-nums">' + formatDuration(hrs) + '</span>' +
-              '<span class="compare-clock tabular-nums">' + format12Hour(end) + '</span>' +
-            '</button>'
-          );
-        }).join('');
-      }
-
-      // ============================================================
-      // Event Listeners
-      // ============================================================
-      el.currentSocRange.addEventListener('input', function (e) {
-        setCurrentSoc(parseFloat(e.target.value));
-      });
-      el.currentMinusBtn.addEventListener('click', function () {
-        setCurrentSoc(state.currentSoc - 5);
-      });
-      el.currentPlusBtn.addEventListener('click', function () {
-        setCurrentSoc(state.currentSoc + 5);
-      });
-
-      el.targetSocRange.addEventListener('input', function (e) {
-        setTargetSoc(parseFloat(e.target.value));
-      });
-      el.targetMinusBtn.addEventListener('click', function () {
-        setTargetSoc(state.targetSoc - 5);
-      });
-      el.targetPlusBtn.addEventListener('click', function () {
-        setTargetSoc(state.targetSoc + 5);
-      });
-
-      el.powerRange.addEventListener('input', function (e) {
-        setPowerKw(parseFloat(e.target.value));
-      });
-      el.powerMinusBtn.addEventListener('click', function () {
-        setPowerKw(state.powerKw - 0.5);
-      });
-      el.powerPlusBtn.addEventListener('click', function () {
-        setPowerKw(state.powerKw + 0.5);
-      });
-
-      el.tariffInput.addEventListener('input', function (e) {
-        const val = parseFloat(e.target.value);
-        state.tariff = (!isNaN(val) && val >= 0) ? val : 0;
-        saveState();
-        render();
-      });
-
-      el.lossToggleBtn.addEventListener('click', function () {
-        state.includeLoss = !state.includeLoss;
-        saveState();
-        render();
-      });
-
-      el.startTimeInput.addEventListener('change', function (e) {
-        state.customStartTime = e.target.value || '';
-        render();
-      });
-
-      el.resetNowBtn.addEventListener('click', function () {
-        state.customStartTime = '';
-        el.startTimeInput.value = '';
-        render();
-      });
-
-      el.compareGrid.addEventListener('click', function (e) {
-        const card = e.target.closest('.compare-card');
-        if (!card) return;
-        const kw = parseFloat(card.getAttribute('data-kw'));
-        if (!isNaN(kw)) setPowerKw(kw);
-      });
-
-      // Live clock refresh every 15 seconds when Start is set to "Now"
-      setInterval(function () {
-        if (!state.customStartTime) {
+        // ============================================================
+        // State Updaters & Event Listeners
+        // ============================================================
+        function setCurrentSoc(nextVal) {
+          const clamped = clamp(Math.round(nextVal), 0, 100);
+          state.currentSoc = clamped;
+          if (state.targetSoc < state.currentSoc) {
+            state.targetSoc = state.currentSoc;
+          }
+          saveState();
           render();
         }
-      }, 15000);
 
-      // Initialize
-      loadState();
-      render();
+        function setTargetSoc(nextVal) {
+          const clamped = clamp(Math.round(nextVal), 0, 100);
+          state.targetSoc = clamped;
+          if (state.currentSoc > state.targetSoc) {
+            state.currentSoc = state.targetSoc;
+          }
+          saveState();
+          render();
+        }
+
+        function setPowerKw(nextVal) {
+          state.powerKw = clamp(roundToHalf(nextVal), 1.5, 7.5);
+          saveState();
+          render();
+        }
+
+        // Slider range inputs
+        el.currentSocRange.addEventListener('input', function (e) {
+          setCurrentSoc(parseFloat(e.target.value));
+        });
+        el.targetSocRange.addEventListener('input', function (e) {
+          setTargetSoc(parseFloat(e.target.value));
+        });
+        el.powerRange.addEventListener('input', function (e) {
+          setPowerKw(parseFloat(e.target.value));
+        });
+
+        // Stepper buttons
+        el.currentMinusBtn.addEventListener('click', function () {
+          setCurrentSoc(state.currentSoc - 5);
+        });
+        el.currentPlusBtn.addEventListener('click', function () {
+          setCurrentSoc(state.currentSoc + 5);
+        });
+        el.targetMinusBtn.addEventListener('click', function () {
+          setTargetSoc(state.targetSoc - 5);
+        });
+        el.targetPlusBtn.addEventListener('click', function () {
+          setTargetSoc(state.targetSoc + 5);
+        });
+        el.powerMinusBtn.addEventListener('click', function () {
+          setPowerKw(state.powerKw - 0.5);
+        });
+        el.powerPlusBtn.addEventListener('click', function () {
+          setPowerKw(state.powerKw + 0.5);
+        });
+
+        // Inline tariff input
+        el.tariffInput.addEventListener('input', function (e) {
+          const val = parseFloat(e.target.value);
+          state.tariff = (!Number.isNaN(val) && val >= 0) ? val : 0;
+          saveState();
+          render();
+        });
+
+        // Custom start time picker & reset button
+        el.startTimeInput.addEventListener('input', function (e) {
+          state.customStartTime = e.target.value || '';
+          render();
+        });
+        el.startTimeInput.addEventListener('change', function (e) {
+          state.customStartTime = e.target.value || '';
+          render();
+        });
+        el.resetNowBtn.addEventListener('click', function () {
+          state.customStartTime = '';
+          el.startTimeInput.value = '';
+          render();
+        });
+
+        // +10% AC loss toggle
+        el.lossToggleBtn.addEventListener('click', function () {
+          state.includeLoss = !state.includeLoss;
+          saveState();
+          render();
+        });
+
+        // Quick Comparison card click delegation
+        el.compareGrid.addEventListener('click', function (e) {
+          const card = e.target.closest('.compare-card');
+          if (!card) return;
+          const kw = parseFloat(card.getAttribute('data-kw'));
+          if (!Number.isNaN(kw)) {
+            setPowerKw(kw);
+          }
+        });
+
+        // Live clock refresh every 30 seconds when Start is set to "Now"
+        setInterval(function () {
+          if (!state.customStartTime) {
+            render();
+          }
+        }, 30000);
+
+        // Initial load & render
+        loadState();
+        render();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
     })();
   </script>
 </body>
