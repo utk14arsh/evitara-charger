@@ -3,39 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Offline home charging calculator for the e Vitara (61 kWh): estimate charge duration, departure planning, range, energy, cost, and petrol savings." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="e Vitara" />
-  <meta name="theme-color" content="#0a0f18" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230a0f18'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23g)' stroke-width='4' opacity='0.6'/%3E%3Cpath d='M100 32L50 100h36l-8 48 52-70H94l6-46z' fill='url(%23g)'/%3E%3C/svg%3E" />
-  <title>e Vitara (61 kWh) Home Charging Calculator</title>
+  <meta name="theme-color" content="#090d14" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23090d14'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23g)' stroke-width='4' opacity='0.6'/%3E%3Cpath d='M100 32L50 100h36l-8 48 52-70H94l6-46z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <title>e Vitara Home Charging Calculator</title>
   <style>
     /* ============================================================
        Design Tokens & Base Reset (100% Offline, Zero Dependencies)
        ============================================================ */
     :root {
-      --bg-base: #0a0f18;
-      --bg-card: #121926;
-      --bg-card-elevated: #1a2436;
-      --bg-track: #080d15;
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --bg-base: #060a12;
+      --bg-card: #0e1624;
+      --bg-card-elevated: #162238;
+      --bg-card-hover: #1d2c47;
+      --bg-track: #05080f;
 
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --amber: #f59e0b;
-      --amber-bright: #fbbf24;
-      --sky: #38bdf8;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --border-focus: rgba(34, 211, 238, 0.8);
+
+      --text-primary: #ffffff;
+      --text-secondary: #a8b8d0;
+      --text-muted: #6b7f9e;
+
+      --emerald: #00d98b;
+      --emerald-bright: #2dffb3;
+      --emerald-soft: rgba(0, 217, 139, 0.16);
+
+      --amber: #ff9f0a;
+      --amber-bright: #ffd147;
+      --amber-soft: rgba(255, 159, 10, 0.18);
+
+      --sky: #22d3ee;
       --sky-deep: #0284c7;
+      --sky-soft: rgba(34, 211, 238, 0.16);
+
+      --rose: #ff3b5c;
+      --rose-bright: #ff6b85;
+      --rose-soft: rgba(255, 59, 92, 0.16);
+
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-metric: 0 8px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
       --radius-lg: 20px;
       --radius-md: 16px;
-      --radius-sm: 9px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
     }
 
     *, *::before, *::after {
@@ -45,29 +62,29 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       height: 100%;
-      margin: 0;
       background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       min-height: 100dvh;
       background:
-        radial-gradient(ellipse 90% 35% at 50% -5%, rgba(16, 185, 129, 0.12), transparent 70%),
-        radial-gradient(ellipse 70% 35% at 95% 98%, rgba(56, 189, 248, 0.10), transparent 70%),
+        radial-gradient(ellipse 85% 42% at 50% -10%, rgba(0, 217, 139, 0.17), transparent 72%),
+        radial-gradient(ellipse 70% 38% at 100% 100%, rgba(34, 211, 238, 0.14), transparent 70%),
         var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.3;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Full-Viewport Flex Shell (100dvh, zero wasted bottom space) */
+    /* Responsive App Shell */
     .app-shell {
       min-height: 100dvh;
       max-width: 480px;
@@ -75,22 +92,42 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 14px;
-      gap: 12px;
+      gap: 11px;
+    }
+
+    @media (min-width: 560px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      .app-shell {
+        min-height: auto;
+        padding: 0;
+        gap: 12px;
+      }
+    }
+
+    /* Accessible Focus Ring */
+    button:focus-visible,
+    input:focus-visible,
+    label:has(input:focus-visible) {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
     }
 
     /* ============================================================
-       1. Compact Header (flex: 0 0 auto)
+       1. Header
        ============================================================ */
     .top-header {
-      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 34px;
-      padding: 0 2px;
       gap: 8px;
+      padding: 2px 2px 0;
     }
 
     .brand-group {
@@ -101,15 +138,16 @@
     }
 
     .brand-icon {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.34);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .brand-icon svg {
@@ -118,60 +156,219 @@
       color: var(--emerald-bright);
     }
 
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .brand-title {
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
       color: var(--text-primary);
       white-space: nowrap;
     }
 
     .pack-pill {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--emerald-bright);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(0, 217, 139, 0.36);
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    .delta-pill {
-      font-size: 11.5px;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-secondary);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .delta-pill.is-done {
+    .status-pill.is-done {
       color: var(--emerald-bright);
       border-color: rgba(16, 185, 129, 0.35);
-      background: rgba(16, 185, 129, 0.12);
+      background: var(--emerald-soft);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
     }
 
     /* ============================================================
-       2. Sliders Control Card (flex: 1.2, 48px Lush Pill Sliders)
+       2. Battery Visualizer + Sliders Card
        ============================================================ */
-    .sliders-card {
-      flex: 1.2;
+    .controls-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 14px 15px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      justify-content: space-evenly;
-      gap: 12px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+      gap: 14px;
+      box-shadow: var(--shadow-card);
     }
 
+    .soc-visualizer {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .soc-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .soc-range-text {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .soc-range-text .arrow {
+      color: var(--text-muted);
+      margin: 0 3px;
+      font-weight: 600;
+    }
+
+    .soc-delta-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--amber-bright);
+      white-space: nowrap;
+    }
+
+    .soc-delta-text.is-done {
+      color: var(--emerald-bright);
+    }
+
+    .battery-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--bg-track);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+
+    .battery-seg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transition: width 0.16s ease-out, left 0.16s ease-out;
+    }
+
+    .battery-seg.current {
+      left: 0;
+      background: linear-gradient(90deg, #00b874, #00e599 65%, #4dffc3);
+      box-shadow: 0 0 12px rgba(0, 229, 153, 0.45);
+      z-index: 2;
+    }
+
+    @keyframes chargeSweep {
+      0%   { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .battery-seg.delta {
+      background: linear-gradient(90deg, #ff8800, #ffb020 55%, #ffd85e);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .battery-seg.delta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.48) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: chargeSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .battery-seg.delta::after {
+        animation: none;
+        display: none;
+      }
+    }
+
+    .battery-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .range-readout {
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .range-readout strong {
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    /* Slider Blocks */
     .slider-block {
       display: flex;
       flex-direction: column;
@@ -183,19 +380,61 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 28px;
+    }
+
+    .slider-label-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
     }
 
     .slider-label {
-      font-size: 13.5px;
-      font-weight: 650;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text-secondary);
       letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .preset-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preset-chip {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .preset-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-card-elevated);
+    }
+
+    .preset-chip.active {
+      color: var(--amber-bright);
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.42);
     }
 
     .slider-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .step-btn {
@@ -213,30 +452,39 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s ease, background-color 0.12s ease;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
 
-    .step-btn:active {
-      transform: scale(0.92);
-      background: #24324a;
+    .step-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+
+    .step-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
     }
 
     .slider-value {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      min-width: 56px;
+      min-width: 50px;
       text-align: center;
     }
 
     .slider-value.emerald { color: var(--emerald-bright); }
     .slider-value.amber   { color: var(--amber-bright); }
-    .slider-value.sky     { color: var(--sky); min-width: 68px; }
+    .slider-value.sky     { color: var(--sky); min-width: 66px; }
 
-    /* Thick 48px Pill Range Input */
+    /* Tactile 44px Pill Range Slider */
     .pill-slider-wrap {
       position: relative;
-      height: 48px;
+      height: 44px;
       border-radius: 999px;
       background: var(--bg-track);
       border: 1px solid var(--border-strong);
@@ -254,22 +502,18 @@
       width: 0%;
       border-radius: 999px;
       pointer-events: none;
-      transition: width 0.04s linear;
     }
 
     .pill-fill.emerald {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.92));
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+      background: linear-gradient(90deg, rgba(0, 184, 116, 0.52), rgba(0, 229, 153, 0.96));
     }
 
     .pill-fill.amber {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(245, 158, 11, 0.92));
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+      background: linear-gradient(90deg, rgba(255, 136, 0, 0.50), rgba(255, 176, 32, 0.96));
     }
 
     .pill-fill.sky {
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.40), rgba(56, 189, 248, 0.95));
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.58), rgba(34, 211, 238, 0.96));
     }
 
     input[type="range"].pill-range {
@@ -278,7 +522,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      height: 48px;
+      height: 44px;
       background: transparent;
       cursor: pointer;
       touch-action: pan-y;
@@ -290,16 +534,15 @@
       outline: none;
     }
 
-    /* WebKit / iOS Safari Thumb */
     input[type="range"].pill-range::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid rgba(15, 23, 42, 0.22);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4);
+      background: #f8fafc;
+      border: 2px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), inset 0 -1px 2px rgba(15, 23, 42, 0.12);
       cursor: grab;
       transition: transform 0.1s ease;
     }
@@ -309,14 +552,13 @@
       cursor: grabbing;
     }
 
-    /* Firefox Thumb */
     input[type="range"].pill-range::-moz-range-thumb {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid rgba(15, 23, 42, 0.22);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      background: #f8fafc;
+      border: 2px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48);
       cursor: grab;
     }
 
@@ -326,13 +568,11 @@
     }
 
     /* ============================================================
-       3. 2x2 Metrics Grid (flex: 1.35, stretched full rows)
+       3. 2x2 Metrics Grid
        ============================================================ */
     .metrics-grid {
-      flex: 1.35;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
       gap: 10px;
     }
 
@@ -340,25 +580,39 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       min-height: 112px;
-      gap: 6px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
+      gap: 7px;
+      box-shadow: var(--shadow-metric);
     }
 
     .metric-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
+    }
+
+    .metric-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .metric-icon {
+      width: 13px;
+      height: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .metric-label {
-      font-size: 10.5px;
-      font-weight: 750;
+      font-size: 10px;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -371,12 +625,24 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--sky);
-      background: rgba(56, 189, 248, 0.14);
+      background: var(--sky-soft);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .day-badge.is-done {
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .day-badge.is-late {
+      color: var(--rose-bright);
+      background: var(--rose-soft);
+      border-color: rgba(244, 63, 94, 0.35);
     }
 
     .metric-center {
@@ -386,7 +652,7 @@
     }
 
     .metric-value {
-      font-size: 27px;
+      font-size: clamp(21px, 6vw, 26px);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.08;
@@ -397,17 +663,18 @@
     }
 
     .metric-value.emerald { color: var(--emerald-bright); }
+    .metric-value.rose    { color: var(--rose-bright); }
 
     .metric-net-note {
       font-size: 10.5px;
       font-weight: 600;
       color: var(--amber-bright);
       min-height: 13px;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .metric-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -415,21 +682,42 @@
       text-overflow: ellipsis;
     }
 
-    /* Integrated Bottom Controls inside Metric Cards */
+    /* Card Bottom Controls */
     .card-footer-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-height: 28px;
+      flex-wrap: nowrap;
     }
 
-    /* Ready By: Custom Start Time Picker */
-    .start-picker-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 100%;
+    /* Mode Switch Button (Start vs Ready By) */
+    .mode-switch-btn {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mode-switch-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .mode-switch-btn.is-depart {
+      color: var(--sky);
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .start-pill {
@@ -438,21 +726,29 @@
       align-items: center;
       gap: 4px;
       height: 28px;
-      padding: 0 9px;
-      border-radius: 8px;
+      padding: 0 8px;
+      border-radius: 7px;
       background: var(--bg-card-elevated);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       font-size: 11px;
-      font-weight: 650;
+      font-weight: 600;
       cursor: pointer;
       overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .start-pill:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
     }
 
     .start-pill.is-custom {
       color: var(--amber-bright);
-      border-color: rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.42);
+      background: var(--amber-soft);
     }
 
     .start-time-input {
@@ -461,22 +757,23 @@
       opacity: 0;
       width: 100%;
       height: 100%;
-      font-size: 16px; /* Prevents iOS Safari zoom */
+      font-size: 16px;
       cursor: pointer;
     }
 
     .now-reset-btn {
       height: 28px;
-      padding: 0 8px;
-      border-radius: 8px;
+      padding: 0 7px;
+      border-radius: 7px;
       border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.14);
+      background: var(--sky-soft);
       color: var(--sky);
-      font-size: 11px;
-      font-weight: 750;
+      font-size: 10.5px;
+      font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       display: none;
+      flex-shrink: 0;
     }
 
     .now-reset-btn.visible {
@@ -484,7 +781,7 @@
       align-items: center;
     }
 
-    /* Est. Cost: Inline Tariff Control (16px font scaled to prevent iOS auto-zoom) */
+    /* Inline Tariff Input */
     .tariff-inline {
       display: inline-flex;
       align-items: center;
@@ -494,42 +791,38 @@
       color: var(--text-secondary);
     }
 
-    .tariff-input-box {
-      width: 44px;
-      height: 26px;
+    .tariff-input {
+      width: 54px;
+      height: 28px;
+      padding: 0 5px;
       border-radius: 7px;
       background: var(--bg-track);
       border: 1px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.14s ease;
+      -moz-appearance: textfield;
     }
 
-    .tariff-input-box:focus-within {
+    .tariff-input::-webkit-outer-spin-button,
+    .tariff-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .tariff-input:focus {
       border-color: var(--emerald);
     }
 
-    .tariff-input {
-      width: 58px;
-      height: 34px;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 16px; /* >=16px prevents iOS Safari auto-zoom */
-      font-weight: 750;
-      text-align: center;
-      transform: scale(0.76);
-      transform-origin: center;
-      outline: none;
-    }
-
-    /* Energy to Add: +10% AC Loss Toggle Pill */
+    /* +10% AC Loss Toggle */
     .loss-pill-btn {
       height: 28px;
-      padding: 0 10px;
-      border-radius: 8px;
+      padding: 0 9px;
+      border-radius: 7px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card-elevated);
       color: var(--text-secondary);
@@ -543,6 +836,11 @@
       transition: all 0.15s ease;
     }
 
+    .loss-pill-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
     .loss-dot {
       width: 7px;
       height: 7px;
@@ -553,7 +851,7 @@
 
     .loss-pill-btn.active {
       color: var(--amber-bright);
-      background: rgba(245, 158, 11, 0.14);
+      background: var(--amber-soft);
       border-color: rgba(245, 158, 11, 0.45);
     }
 
@@ -563,10 +861,9 @@
     }
 
     /* ============================================================
-       4. Quick Speed Comparison (flex: 0 0 auto, anchored bottom)
+       4. Quick Speed Comparison
        ============================================================ */
     .comparison-section {
-      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -580,15 +877,15 @@
     }
 
     .section-title {
-      font-size: 10.5px;
-      font-weight: 750;
+      font-size: 10px;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
     .section-hint {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -596,10 +893,10 @@
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
     }
 
-    @media (max-width: 340px) {
+    @media (max-width: 350px) {
       .compare-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -609,16 +906,22 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
-      padding: 10px 6px;
+      padding: 10px 5px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
       font-family: inherit;
       color: inherit;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .compare-card:hover {
+      background: var(--bg-card-elevated);
+      border-color: var(--border-strong);
     }
 
     .compare-card:active {
@@ -626,9 +929,12 @@
     }
 
     .compare-card.active {
-      background: rgba(56, 189, 248, 0.14);
+      background: var(--sky-soft);
       border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .compare-card.is-late {
+      opacity: 0.6;
     }
 
     .compare-kw {
@@ -641,12 +947,300 @@
       font-size: 13.5px;
       font-weight: 800;
       color: var(--text-primary);
+      letter-spacing: -0.02em;
     }
 
     .compare-clock {
       font-size: 10px;
       font-weight: 600;
       color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .compare-day-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--amber-bright);
+      margin-left: 2px;
+    }
+
+    /* ============================================================
+       5. Petrol Savings Banner
+       ============================================================ */
+    .savings-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 217, 139, 0.34);
+      background: linear-gradient(90deg, rgba(0, 217, 139, 0.14), rgba(14, 22, 36, 0.94));
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .savings-bar:hover {
+      border-color: rgba(45, 255, 179, 0.58);
+    }
+
+    .savings-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .savings-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .savings-label strong {
+      color: var(--emerald-bright);
+      font-weight: 800;
+    }
+
+    .savings-chevron {
+      color: var(--emerald-bright);
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       6. Slide-Up Settings Sheet
+       ============================================================ */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 105%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 18px max(22px, env(safe-area-inset-bottom));
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-sheet.open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .sheet-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-track);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--emerald-bright);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .sheet-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-track);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 0 11px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--sky);
+    }
+
+    .eff-chips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .eff-chip {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .eff-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .sheet-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .sheet-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .reset-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      background: var(--rose-soft);
+      color: var(--rose-bright);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Small phone adjustments */
+    @media (max-width: 390px) {
+      .controls-card {
+        padding: 13px;
+        gap: 12px;
+      }
+      .metric-card {
+        padding: 11px;
+        min-height: 104px;
+      }
+      .preset-chips {
+        display: none;
+      }
+      .status-pill {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -660,14 +1254,46 @@
             <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
           </svg>
         </div>
-        <h1 class="brand-title">e Vitara</h1>
-        <span class="pack-pill">61 kWh</span>
+        <div class="brand-text">
+          <h1 class="brand-title">e Vitara</h1>
+          <span class="pack-pill tabular-nums">61 kWh</span>
+        </div>
       </div>
-      <div id="deltaPill" class="delta-pill tabular-nums">30% → 100% (+70%)</div>
+      <div class="header-actions">
+        <div id="statusPill" class="status-pill tabular-nums">+12.3% / hr</div>
+        <button type="button" id="copyBtn" class="icon-btn" aria-label="Copy charging summary" title="Copy summary (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </button>
+        <button type="button" id="settingsBtn" class="icon-btn" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- 2. Sliders Control Card (Current SOC, Target SOC, Charger Power) -->
-    <section class="sliders-card" aria-label="Charging Parameters">
+    <!-- 2. Battery Visualizer + Sliders Card -->
+    <section class="controls-card" aria-label="Charging Parameters">
+      <div class="soc-visualizer">
+        <div class="soc-meta">
+          <span id="socRangeText" class="soc-range-text tabular-nums">30% <span class="arrow">→</span> 100%</span>
+          <span id="socDeltaText" class="soc-delta-text tabular-nums">+70% · 42.7 kWh net</span>
+        </div>
+        <div class="battery-track" role="img" id="batteryBarImg" aria-label="Battery charge visualization from 30% to 100%">
+          <div id="batteryCurrentSeg" class="battery-seg current"></div>
+          <div id="batteryDeltaSeg" class="battery-seg delta"></div>
+        </div>
+        <div class="battery-footer-meta tabular-nums">
+          <span>0%</span>
+          <span id="rangeReadout" class="range-readout">Est. range: <strong>~397 km</strong> (+278 km)</span>
+          <span>100%</span>
+        </div>
+      </div>
+
       <!-- Current SOC Slider -->
       <div class="slider-block">
         <div class="slider-header">
@@ -696,7 +1322,14 @@
       <!-- Target SOC Slider -->
       <div class="slider-block">
         <div class="slider-header">
-          <label class="slider-label" for="targetSocRange">Target SOC</label>
+          <div class="slider-label-group">
+            <label class="slider-label" for="targetSocRange">Target SOC</label>
+            <div class="preset-chips" role="group" aria-label="Target SOC presets">
+              <button type="button" class="preset-chip" data-target="80">80%</button>
+              <button type="button" class="preset-chip" data-target="90">90%</button>
+              <button type="button" class="preset-chip" data-target="100">100%</button>
+            </div>
+          </div>
           <div class="slider-controls">
             <button type="button" id="targetMinusBtn" class="step-btn" aria-label="Decrease target SOC by 5 percent">-5</button>
             <span id="targetSocVal" class="slider-value amber tabular-nums">100%</span>
@@ -749,60 +1382,79 @@
       <!-- Card 1: TIME TO [TARGET]% -->
       <div class="metric-card">
         <div class="metric-top">
-          <span id="timeCardLabel" class="metric-label">TIME TO 100%</span>
+          <span class="metric-label-wrap">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span id="timeCardLabel" class="metric-label">TIME TO 100%</span>
+          </span>
         </div>
         <div id="durationValue" class="metric-value emerald tabular-nums">5h 42m</div>
-        <div id="durationSub" class="metric-sub tabular-nums">+12.3% / hr</div>
+        <div id="durationSub" class="metric-sub tabular-nums">7.5 kW effective</div>
       </div>
 
-      <!-- Card 2: READY BY -->
+      <!-- Card 2: READY BY / START BY (Reverse Departure Planner) -->
       <div class="metric-card">
         <div class="metric-top">
-          <span class="metric-label">READY BY</span>
+          <span class="metric-label-wrap">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="3" />
+              <path d="M8 2v4M16 2v4M3 10h18" />
+            </svg>
+            <span id="scheduleCardLabel" class="metric-label">READY BY</span>
+          </span>
           <span id="dayBadge" class="day-badge">Today</span>
         </div>
         <div id="readyByValue" class="metric-value tabular-nums">6:35 AM</div>
         <div class="card-footer-row">
-          <div class="start-picker-wrap">
-            <label id="startPill" class="start-pill" for="startTimeInput">
-              <span id="startPillText">Start: Now</span>
-              <input id="startTimeInput" class="start-time-input" type="time" aria-label="Custom charging start time" />
-            </label>
-            <button type="button" id="resetNowBtn" class="now-reset-btn" aria-label="Reset start time to now">× Now</button>
-          </div>
+          <button type="button" id="scheduleModeBtn" class="mode-switch-btn" title="Switch between Start Time and Ready By planner">By…</button>
+          <label id="startPill" class="start-pill" for="startTimeInput">
+            <span id="startPillText">Start: Now</span>
+            <input id="startTimeInput" class="start-time-input" type="time" aria-label="Charging start or target ready time" />
+          </label>
+          <button type="button" id="resetNowBtn" class="now-reset-btn" aria-label="Reset start time to now">Now</button>
         </div>
       </div>
 
       <!-- Card 3: EST. COST -->
       <div class="metric-card">
         <div class="metric-top">
-          <span class="metric-label">EST. COST</span>
+          <span class="metric-label-wrap">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 4h12M6 9h12M14.5 4a4.5 4.5 0 0 1 0 9H8l6 7" />
+            </svg>
+            <span class="metric-label">EST. COST</span>
+          </span>
         </div>
         <div id="costValue" class="metric-value tabular-nums">₹342</div>
         <div class="card-footer-row">
           <div class="tariff-inline">
-            <span>@ ₹</span>
-            <span class="tariff-input-box">
-              <input
-                id="tariffInput"
-                class="tariff-input tabular-nums"
-                type="number"
-                inputmode="decimal"
-                min="0"
-                step="0.5"
-                value="8"
-                aria-label="Electricity tariff in rupees per kWh"
-              />
-            </span>
+            <span>₹</span>
+            <input
+              id="tariffInput"
+              class="tariff-input tabular-nums"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.5"
+              value="8"
+              aria-label="Electricity tariff in rupees per kWh"
+            />
             <span>/kWh</span>
           </div>
         </div>
       </div>
 
-      <!-- Card 4: ENERGY TO ADD -->
+      <!-- Card 4: ENERGY -->
       <div class="metric-card">
         <div class="metric-top">
-          <span class="metric-label">ENERGY TO ADD</span>
+          <span class="metric-label-wrap">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+            </svg>
+            <span class="metric-label">ENERGY</span>
+          </span>
         </div>
         <div class="metric-center">
           <div id="energyValue" class="metric-value tabular-nums">42.7 kWh</div>
@@ -821,11 +1473,68 @@
     <section class="comparison-section" aria-label="Quick Speed Comparison">
       <div class="section-header-row">
         <span class="section-title">QUICK COMPARISON</span>
-        <span class="section-hint">Tap to apply</span>
+        <span id="compareHint" class="section-hint">Tap to apply · Keys 1–4</span>
       </div>
       <div id="compareGrid" class="compare-grid"></div>
     </section>
+
+    <!-- 5. Petrol Savings Insight -->
+    <button type="button" id="savingsBar" class="savings-bar" title="Tap to adjust efficiency and petrol benchmark">
+      <span class="savings-left">
+        <span id="savingsText" class="savings-label tabular-nums">Savings vs Petrol Car: <strong>₹1,548</strong></span>
+      </span>
+      <svg class="savings-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18l6-6-6-6" />
+      </svg>
+    </button>
   </main>
+
+  <!-- Settings Slide-Up Sheet -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+  <aside id="settingsSheet" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-header">
+      <h2 id="settingsTitle" class="sheet-title">Vehicle &amp; Cost Settings</h2>
+      <button type="button" id="closeSheetBtn" class="icon-btn" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-group">
+      <span class="sheet-label">Real-World Efficiency (km/kWh)</span>
+      <div class="field-box">
+        <input id="effInput" class="field-input tabular-nums" type="number" inputmode="decimal" min="2" max="15" step="0.1" value="6.5" aria-label="Efficiency in km per kWh" />
+      </div>
+      <div class="eff-chips">
+        <button type="button" class="eff-chip" data-eff="5.8">Hwy · 5.8</button>
+        <button type="button" class="eff-chip" data-eff="6.5">Mixed · 6.5</button>
+        <button type="button" class="eff-chip" data-eff="7.2">City · 7.2</button>
+      </div>
+    </div>
+
+    <div class="sheet-group">
+      <span class="sheet-label">Petrol SUV Benchmark</span>
+      <div class="sheet-row">
+        <div class="field-box">
+          <label class="field-caption" for="petrolPriceInput">Fuel Price (₹/L)</label>
+          <input id="petrolPriceInput" class="field-input tabular-nums" type="number" inputmode="decimal" min="0" step="1" value="102" />
+        </div>
+        <div class="field-box">
+          <label class="field-caption" for="petrolMileageInput">Mileage (km/L)</label>
+          <input id="petrolMileageInput" class="field-input tabular-nums" type="number" inputmode="decimal" min="1" step="0.5" value="15" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <span class="sheet-hint">Keys: 1–4 speed · L loss · C copy</span>
+      <button type="button" id="resetDefaultsBtn" class="reset-btn">Reset</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -839,20 +1548,36 @@
         const STORAGE_KEY = 'evitara_charge_calc_v3';
         const COMPARE_SPEEDS = [1.5, 3.0, 5.0, 7.5];
 
-        const state = {
+        const DEFAULTS = {
           currentSoc: 30,
           targetSoc: 100,
           powerKw: 7.5,
           tariff: 8,
           includeLoss: false,
-          customStartTime: '' // HH:MM string or empty for live "Now"
+          efficiencyKmPerKwh: 6.5,
+          petrolPrice: 102,
+          petrolMileage: 15,
+          scheduleMode: 'start', // 'start' | 'depart'
+          customTime: ''         // HH:MM
         };
+
+        const state = Object.assign({}, DEFAULTS);
+        let toastTimer = null;
 
         // ============================================================
         // DOM References
         // ============================================================
         const el = {
-          deltaPill: document.getElementById('deltaPill'),
+          statusPill: document.getElementById('statusPill'),
+          copyBtn: document.getElementById('copyBtn'),
+          settingsBtn: document.getElementById('settingsBtn'),
+
+          socRangeText: document.getElementById('socRangeText'),
+          socDeltaText: document.getElementById('socDeltaText'),
+          batteryBarImg: document.getElementById('batteryBarImg'),
+          batteryCurrentSeg: document.getElementById('batteryCurrentSeg'),
+          batteryDeltaSeg: document.getElementById('batteryDeltaSeg'),
+          rangeReadout: document.getElementById('rangeReadout'),
 
           currentSocRange: document.getElementById('currentSocRange'),
           currentSocFill: document.getElementById('currentSocFill'),
@@ -865,6 +1590,7 @@
           targetSocVal: document.getElementById('targetSocVal'),
           targetMinusBtn: document.getElementById('targetMinusBtn'),
           targetPlusBtn: document.getElementById('targetPlusBtn'),
+          presetChips: Array.prototype.slice.call(document.querySelectorAll('.preset-chip')),
 
           powerRange: document.getElementById('powerRange'),
           powerFill: document.getElementById('powerFill'),
@@ -876,8 +1602,10 @@
           durationValue: document.getElementById('durationValue'),
           durationSub: document.getElementById('durationSub'),
 
+          scheduleCardLabel: document.getElementById('scheduleCardLabel'),
           dayBadge: document.getElementById('dayBadge'),
           readyByValue: document.getElementById('readyByValue'),
+          scheduleModeBtn: document.getElementById('scheduleModeBtn'),
           startPill: document.getElementById('startPill'),
           startPillText: document.getElementById('startPillText'),
           startTimeInput: document.getElementById('startTimeInput'),
@@ -890,17 +1618,53 @@
           energyNetNote: document.getElementById('energyNetNote'),
           lossToggleBtn: document.getElementById('lossToggleBtn'),
 
-          compareGrid: document.getElementById('compareGrid')
+          compareGrid: document.getElementById('compareGrid'),
+          compareHint: document.getElementById('compareHint'),
+
+          savingsBar: document.getElementById('savingsBar'),
+          savingsText: document.getElementById('savingsText'),
+
+          sheetBackdrop: document.getElementById('sheetBackdrop'),
+          settingsSheet: document.getElementById('settingsSheet'),
+          closeSheetBtn: document.getElementById('closeSheetBtn'),
+          effInput: document.getElementById('effInput'),
+          effChips: Array.prototype.slice.call(document.querySelectorAll('[data-eff]')),
+          petrolPriceInput: document.getElementById('petrolPriceInput'),
+          petrolMileageInput: document.getElementById('petrolMileageInput'),
+          resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+
+          toast: document.getElementById('toast')
         };
 
-        // Verify critical elements exist before binding events
-        if (!el.currentSocRange || !el.targetSocRange || !el.powerRange) {
-          console.error('Calculator controls failed to mount.');
-          return;
-        }
+        if (!el.currentSocRange || !el.targetSocRange || !el.powerRange) return;
+
+        // Pre-build Quick Comparison cards once to avoid DOM thrashing
+        const compareCards = COMPARE_SPEEDS.map(function (speed) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'compare-card';
+          btn.setAttribute('data-kw', String(speed));
+
+          const kwEl = document.createElement('span');
+          kwEl.className = 'compare-kw tabular-nums';
+          kwEl.textContent = speed.toFixed(1) + ' kW';
+
+          const timeEl = document.createElement('span');
+          timeEl.className = 'compare-time tabular-nums';
+
+          const clockEl = document.createElement('span');
+          clockEl.className = 'compare-clock tabular-nums';
+
+          btn.appendChild(kwEl);
+          btn.appendChild(timeEl);
+          btn.appendChild(clockEl);
+          el.compareGrid.appendChild(btn);
+
+          return { speed: speed, btn: btn, timeEl: timeEl, clockEl: clockEl };
+        });
 
         // ============================================================
-        // Utility & Formatting Helpers
+        // Helpers
         // ============================================================
         function clamp(val, min, max) {
           return Math.min(max, Math.max(min, val));
@@ -908,6 +1672,23 @@
 
         function roundToHalf(val) {
           return Math.round(val * 2) / 2;
+        }
+
+        function buzz(ms) {
+          try {
+            if (navigator.vibrate) navigator.vibrate(ms || 8);
+          } catch (err) {
+            // Ignore
+          }
+        }
+
+        function showToast(msg) {
+          el.toast.textContent = msg;
+          el.toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            el.toast.classList.remove('show');
+          }, 2100);
         }
 
         function formatDuration(hours) {
@@ -930,16 +1711,19 @@
           return hours + ':' + minStr + ' ' + ampm;
         }
 
-        function formatDayBadge(endDate) {
-          const now = new Date();
-          const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          const endStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
-          const diffDays = Math.round((endStart - todayStart) / 86400000);
+        function getDayDiff(targetDate, baseDate) {
+          const ref = baseDate || new Date();
+          const startDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+          const endDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+          return Math.round((endDay - startDay) / 86400000);
+        }
 
+        function formatDayBadge(targetDate, baseDate) {
+          const diffDays = getDayDiff(targetDate, baseDate);
           if (diffDays === 0) return 'Today';
           if (diffDays === 1) return 'Tomorrow';
           if (diffDays === -1) return 'Yesterday';
-          return endDate.toLocaleDateString(undefined, {
+          return targetDate.toLocaleDateString(undefined, {
             weekday: 'short',
             day: 'numeric',
             month: 'short'
@@ -955,15 +1739,19 @@
           }
         }
 
-        function getStartDate() {
+        function parseCustomDate(hhmm, rollForwardIfPast) {
           const now = new Date();
-          if (!state.customStartTime) return now;
-          const parts = state.customStartTime.split(':');
-          if (parts.length !== 2) return now;
+          if (!hhmm) return null;
+          const parts = hhmm.split(':');
+          if (parts.length !== 2) return null;
           const h = parseInt(parts[0], 10);
           const m = parseInt(parts[1], 10);
-          if (Number.isNaN(h) || Number.isNaN(m)) return now;
-          return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+          if (Number.isNaN(h) || Number.isNaN(m)) return null;
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+          if (rollForwardIfPast && d.getTime() <= now.getTime()) {
+            d.setDate(d.getDate() + 1);
+          }
+          return d;
         }
 
         function setPillFill(fillEl, value, min, max, emptyAtMin) {
@@ -972,7 +1760,8 @@
           if (emptyAtMin && ratio <= 0) {
             fillEl.style.width = '0%';
           } else {
-            fillEl.style.width = 'calc(44px + (100% - 44px) * ' + ratio.toFixed(4) + ')';
+            // Matches 36px thumb + 4px padding on each side (44px total offset)
+            fillEl.style.width = 'calc(42px + (100% - 44px) * ' + ratio.toFixed(4) + ')';
           }
         }
 
@@ -981,16 +1770,18 @@
         // ============================================================
         function saveState() {
           try {
-            const payload = {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
               currentSoc: state.currentSoc,
               targetSoc: state.targetSoc,
               powerKw: state.powerKw,
               tariff: state.tariff,
-              includeLoss: state.includeLoss
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+              includeLoss: state.includeLoss,
+              efficiencyKmPerKwh: state.efficiencyKmPerKwh,
+              petrolPrice: state.petrolPrice,
+              petrolMileage: state.petrolMileage
+            }));
           } catch (err) {
-            // Ignore storage errors in private browsing or sandboxed iframes
+            // Ignore
           }
         }
 
@@ -998,173 +1789,307 @@
           try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
-              const parsed = JSON.parse(raw);
-              if (typeof parsed.currentSoc === 'number' && !Number.isNaN(parsed.currentSoc)) {
-                state.currentSoc = clamp(Math.round(parsed.currentSoc), 0, 100);
+              const p = JSON.parse(raw);
+              if (typeof p.currentSoc === 'number' && !Number.isNaN(p.currentSoc)) {
+                state.currentSoc = clamp(Math.round(p.currentSoc), 0, 100);
               }
-              if (typeof parsed.targetSoc === 'number' && !Number.isNaN(parsed.targetSoc)) {
-                state.targetSoc = clamp(Math.round(parsed.targetSoc), 0, 100);
+              if (typeof p.targetSoc === 'number' && !Number.isNaN(p.targetSoc)) {
+                state.targetSoc = clamp(Math.round(p.targetSoc), 0, 100);
               }
-              if (typeof parsed.powerKw === 'number' && !Number.isNaN(parsed.powerKw)) {
-                state.powerKw = clamp(roundToHalf(parsed.powerKw), 1.5, 7.5);
+              if (typeof p.powerKw === 'number' && !Number.isNaN(p.powerKw)) {
+                state.powerKw = clamp(roundToHalf(p.powerKw), 1.5, 7.5);
               }
-              if (typeof parsed.tariff === 'number' && !Number.isNaN(parsed.tariff) && parsed.tariff >= 0) {
-                state.tariff = parsed.tariff;
+              if (typeof p.tariff === 'number' && !Number.isNaN(p.tariff) && p.tariff >= 0) {
+                state.tariff = p.tariff;
               }
-              if (typeof parsed.includeLoss === 'boolean') {
-                state.includeLoss = parsed.includeLoss;
+              if (typeof p.includeLoss === 'boolean') state.includeLoss = p.includeLoss;
+              if (typeof p.efficiencyKmPerKwh === 'number' && p.efficiencyKmPerKwh > 0) {
+                state.efficiencyKmPerKwh = clamp(p.efficiencyKmPerKwh, 2, 15);
+              }
+              if (typeof p.petrolPrice === 'number' && p.petrolPrice >= 0) {
+                state.petrolPrice = p.petrolPrice;
+              }
+              if (typeof p.petrolMileage === 'number' && p.petrolMileage >= 1) {
+                state.petrolMileage = p.petrolMileage;
               }
             }
           } catch (err) {
-            // Fallback to defaults if storage is inaccessible
+            // Fallback to defaults
           }
 
           try {
             const params = new URLSearchParams(window.location.search);
             if (params.has('soc')) {
-              const soc = parseFloat(params.get('soc'));
-              if (!Number.isNaN(soc)) {
-                state.currentSoc = clamp(Math.round(soc), 0, 100);
-              }
+              const s = parseFloat(params.get('soc'));
+              if (!Number.isNaN(s)) state.currentSoc = clamp(Math.round(s), 0, 100);
             }
             if (params.has('target')) {
-              const target = parseFloat(params.get('target'));
-              if (!Number.isNaN(target)) {
-                state.targetSoc = clamp(Math.round(target), 0, 100);
-              }
+              const t = parseFloat(params.get('target'));
+              if (!Number.isNaN(t)) state.targetSoc = clamp(Math.round(t), 0, 100);
             }
             if (params.has('kw')) {
-              const kw = parseFloat(params.get('kw'));
-              if (!Number.isNaN(kw)) {
-                state.powerKw = clamp(roundToHalf(kw), 1.5, 7.5);
-              }
+              const k = parseFloat(params.get('kw'));
+              if (!Number.isNaN(k)) state.powerKw = clamp(roundToHalf(k), 1.5, 7.5);
             }
           } catch (err) {
-            // Ignore malformed query parameters
+            // Ignore
           }
 
           if (state.targetSoc < state.currentSoc) {
             state.targetSoc = state.currentSoc;
           }
+        }
+
+        // Compute snapshot (reused by render & copy summary)
+        function computeMetrics() {
+          const now = new Date();
+          const deltaPercent = Math.max(0, state.targetSoc - state.currentSoc);
+          const netKwh = (deltaPercent / 100) * BATTERY_CAPACITY_KWH;
+          const lossFactor = state.includeLoss ? 1.10 : 1.0;
+          const totalKwh = netKwh * lossFactor;
+          const effectiveKw = state.includeLoss ? (state.powerKw / 1.10) : state.powerKw;
+          const pctPerHour = (effectiveKw / BATTERY_CAPACITY_KWH) * 100;
+          const durationHours = state.powerKw > 0 ? (totalKwh / state.powerKw) : 0;
+          const estimatedCost = totalKwh * state.tariff;
+
+          const targetRangeKm = Math.round(((state.targetSoc / 100) * BATTERY_CAPACITY_KWH) * state.efficiencyKmPerKwh);
+          const addedRangeKm = Math.round(netKwh * state.efficiencyKmPerKwh);
+
+          const petrolCost = addedRangeKm > 0
+            ? (addedRangeKm / Math.max(1, state.petrolMileage)) * state.petrolPrice
+            : 0;
+          const savings = Math.max(0, petrolCost - estimatedCost);
+          const costPerKm = addedRangeKm > 0 ? (estimatedCost / addedRangeKm) : (state.tariff * lossFactor / state.efficiencyKmPerKwh);
+
+          const isDepartMode = state.scheduleMode === 'depart';
+          let primaryDate;
+          let anchorDate;
+          let isLate = false;
+
+          if (isDepartMode) {
+            // Default departure target to 07:00 next occurrence if unset
+            anchorDate = parseCustomDate(state.customTime || '07:00', true);
+            primaryDate = new Date(anchorDate.getTime() - durationHours * 3600000);
+            isLate = deltaPercent > 0 && primaryDate.getTime() < now.getTime();
+          } else {
+            anchorDate = state.customTime ? parseCustomDate(state.customTime, false) : now;
+            primaryDate = new Date(anchorDate.getTime() + durationHours * 3600000);
+          }
+
+          return {
+            now: now,
+            deltaPercent: deltaPercent,
+            netKwh: netKwh,
+            totalKwh: totalKwh,
+            effectiveKw: effectiveKw,
+            pctPerHour: pctPerHour,
+            durationHours: durationHours,
+            estimatedCost: estimatedCost,
+            targetRangeKm: targetRangeKm,
+            addedRangeKm: addedRangeKm,
+            petrolCost: petrolCost,
+            savings: savings,
+            costPerKm: costPerKm,
+            isDepartMode: isDepartMode,
+            anchorDate: anchorDate,
+            primaryDate: primaryDate,
+            isLate: isLate
+          };
         }
 
         // ============================================================
         // Main Render Loop
         // ============================================================
         function render() {
-          const deltaPercent = Math.max(0, state.targetSoc - state.currentSoc);
-          const netKwh = (deltaPercent / 100) * BATTERY_CAPACITY_KWH;
-          const lossFactor = state.includeLoss ? 1.10 : 1.0;
-          const totalKwh = netKwh * lossFactor;
-          const durationHours = state.powerKw > 0 ? (totalKwh / state.powerKw) : 0;
-          const estimatedCost = totalKwh * state.tariff;
+          const m = computeMetrics();
 
-          const startDate = getStartDate();
-          const endDate = new Date(startDate.getTime() + durationHours * 3600000);
-
-          // 1. Header Delta Pill
-          if (deltaPercent === 0) {
-            el.deltaPill.textContent = state.currentSoc === 100
-              ? 'Fully Charged'
-              : 'At Target (' + state.targetSoc + '%)';
-            el.deltaPill.classList.add('is-done');
+          // 1. Header
+          if (m.deltaPercent === 0) {
+            el.statusPill.textContent = state.currentSoc === 100 ? 'Fully Charged' : 'At Target';
+            el.statusPill.classList.add('is-done');
           } else {
-            el.deltaPill.textContent = state.currentSoc + '% → ' + state.targetSoc + '% (+' + deltaPercent + '%)';
-            el.deltaPill.classList.remove('is-done');
+            el.statusPill.textContent = '+' + m.pctPerHour.toFixed(1) + '% / hr';
+            el.statusPill.classList.remove('is-done');
           }
 
-          // 2. Sync Sliders & Pill Fills
+          // 2. Battery Visualizer + Live Range
+          el.socRangeText.innerHTML =
+            state.currentSoc + '% <span class="arrow">→</span> ' + state.targetSoc + '%';
+          if (m.deltaPercent === 0) {
+            el.socDeltaText.textContent = '0 kWh needed';
+            el.socDeltaText.classList.add('is-done');
+          } else {
+            el.socDeltaText.textContent = '+' + m.deltaPercent + '% · ' + m.netKwh.toFixed(1) + ' kWh net';
+            el.socDeltaText.classList.remove('is-done');
+          }
+          el.batteryCurrentSeg.style.width = state.currentSoc + '%';
+          el.batteryDeltaSeg.style.left = state.currentSoc + '%';
+          el.batteryDeltaSeg.style.width = m.deltaPercent + '%';
+          el.batteryBarImg.setAttribute(
+            'aria-label',
+            'Battery charge from ' + state.currentSoc + '% to ' + state.targetSoc + '%'
+          );
+
+          el.rangeReadout.innerHTML = m.deltaPercent > 0
+            ? 'Est. range: <strong>~' + m.targetRangeKm + ' km</strong> (+' + m.addedRangeKm + ' km)'
+            : 'Est. range: <strong>~' + m.targetRangeKm + ' km</strong>';
+
+          // 3. Sliders & Presets
           el.currentSocRange.value = String(state.currentSoc);
           el.currentSocVal.textContent = state.currentSoc + '%';
           setPillFill(el.currentSocFill, state.currentSoc, 0, 100, true);
+          el.currentMinusBtn.disabled = state.currentSoc <= 0;
+          el.currentPlusBtn.disabled = state.currentSoc >= 100;
 
           el.targetSocRange.value = String(state.targetSoc);
           el.targetSocVal.textContent = state.targetSoc + '%';
           setPillFill(el.targetSocFill, state.targetSoc, 0, 100, true);
+          el.targetMinusBtn.disabled = state.targetSoc <= 0;
+          el.targetPlusBtn.disabled = state.targetSoc >= 100;
+
+          el.presetChips.forEach(function (chip) {
+            const val = parseInt(chip.getAttribute('data-target'), 10);
+            chip.classList.toggle('active', val === state.targetSoc);
+          });
 
           el.powerRange.value = String(state.powerKw);
           el.powerVal.textContent = state.powerKw.toFixed(1) + ' kW';
           setPillFill(el.powerFill, state.powerKw, 1.5, 7.5, false);
+          el.powerMinusBtn.disabled = state.powerKw <= 1.5;
+          el.powerPlusBtn.disabled = state.powerKw >= 7.5;
 
-          // 3. Metrics Grid
+          // 4. Metrics Grid
           el.timeCardLabel.textContent = 'TIME TO ' + state.targetSoc + '%';
-          const effectiveKw = state.includeLoss ? (state.powerKw / 1.10) : state.powerKw;
-          const pctPerHour = (effectiveKw / BATTERY_CAPACITY_KWH) * 100;
-          if (deltaPercent === 0) {
+          if (m.deltaPercent === 0) {
             el.durationValue.textContent = '0m';
             el.durationSub.textContent = 'At target SOC';
           } else {
-            el.durationValue.textContent = formatDuration(durationHours);
-            el.durationSub.textContent = '+' + pctPerHour.toFixed(1) + '% / hr';
+            el.durationValue.textContent = formatDuration(m.durationHours);
+            el.durationSub.textContent = m.effectiveKw.toFixed(1) + ' kW effective';
           }
 
-          if (deltaPercent === 0) {
-            el.readyByValue.textContent = 'Ready';
-            el.dayBadge.textContent = 'Done';
-          } else {
-            el.readyByValue.textContent = formatTime12h(endDate);
-            el.dayBadge.textContent = formatDayBadge(endDate);
-          }
-
-          if (state.customStartTime) {
+          // Schedule Card (Start mode vs Reverse Ready-By mode)
+          el.scheduleModeBtn.classList.toggle('is-depart', m.isDepartMode);
+          if (m.isDepartMode) {
+            el.scheduleCardLabel.textContent = 'PLUG IN BY';
+            el.scheduleModeBtn.textContent = 'Start';
             el.startPill.classList.add('is-custom');
-            el.startPillText.textContent = 'Start: ' + formatTime12h(startDate);
-            el.resetNowBtn.classList.add('visible');
-          } else {
-            el.startPill.classList.remove('is-custom');
-            el.startPillText.textContent = 'Start: Now';
+            el.startPillText.textContent = 'By: ' + formatTime12h(m.anchorDate);
             el.resetNowBtn.classList.remove('visible');
+
+            if (m.deltaPercent === 0) {
+              el.readyByValue.textContent = 'Ready';
+              el.readyByValue.classList.remove('rose');
+              el.dayBadge.textContent = 'Done';
+              el.dayBadge.className = 'day-badge is-done';
+            } else if (m.isLate) {
+              el.readyByValue.textContent = 'Past due';
+              el.readyByValue.classList.add('rose');
+              el.dayBadge.textContent = 'Too slow';
+              el.dayBadge.className = 'day-badge is-late';
+            } else {
+              el.readyByValue.textContent = formatTime12h(m.primaryDate);
+              el.readyByValue.classList.remove('rose');
+              el.dayBadge.textContent = formatDayBadge(m.primaryDate, m.now);
+              el.dayBadge.className = 'day-badge';
+            }
+          } else {
+            el.scheduleCardLabel.textContent = 'READY BY';
+            el.scheduleModeBtn.textContent = 'By…';
+            el.readyByValue.classList.remove('rose');
+            if (m.deltaPercent === 0) {
+              el.readyByValue.textContent = 'Ready';
+              el.dayBadge.textContent = 'Done';
+              el.dayBadge.className = 'day-badge is-done';
+            } else {
+              el.readyByValue.textContent = formatTime12h(m.primaryDate);
+              el.dayBadge.textContent = formatDayBadge(m.primaryDate, m.now);
+              el.dayBadge.className = 'day-badge';
+            }
+
+            if (state.customTime) {
+              el.startPill.classList.add('is-custom');
+              el.startPillText.textContent = 'Start: ' + formatTime12h(m.anchorDate);
+              el.resetNowBtn.classList.add('visible');
+            } else {
+              el.startPill.classList.remove('is-custom');
+              el.startPillText.textContent = 'Start: Now';
+              el.resetNowBtn.classList.remove('visible');
+            }
           }
 
-          el.costValue.textContent = formatCurrency(estimatedCost);
+          el.costValue.textContent = formatCurrency(m.estimatedCost);
           if (document.activeElement !== el.tariffInput) {
             el.tariffInput.value = String(state.tariff);
           }
 
-          el.energyValue.textContent = totalKwh.toFixed(1) + ' kWh';
-          el.energyNetNote.textContent = (state.includeLoss && deltaPercent > 0)
-            ? (netKwh.toFixed(1) + ' kWh net')
+          el.energyValue.textContent = m.totalKwh.toFixed(1) + ' kWh';
+          el.energyNetNote.textContent = (state.includeLoss && m.deltaPercent > 0)
+            ? (m.netKwh.toFixed(1) + ' kWh net')
             : '';
           el.lossToggleBtn.classList.toggle('active', state.includeLoss);
           el.lossToggleBtn.setAttribute('aria-pressed', String(state.includeLoss));
 
-          // 4. Quick Speed Comparison Strip
-          el.compareGrid.innerHTML = COMPARE_SPEEDS.map(function (speed) {
-            const isActive = Math.abs(speed - state.powerKw) < 0.01;
-            const speedHours = speed > 0 ? (totalKwh / speed) : 0;
-            const speedEnd = new Date(startDate.getTime() + speedHours * 3600000);
-            const timeLabel = deltaPercent === 0 ? '0m' : formatDuration(speedHours);
-            const clockLabel = deltaPercent === 0 ? 'Ready' : formatTime12h(speedEnd);
+          // 5. Quick Comparison Cards (in-place update)
+          el.compareHint.textContent = m.isDepartMode
+            ? 'Showing Plug-in By times'
+            : 'Tap to apply · Keys 1–4';
 
-            return (
-              '<button type="button" class="compare-card' + (isActive ? ' active' : '') + '" data-kw="' + speed + '">' +
-                '<span class="compare-kw tabular-nums">' + speed.toFixed(1) + ' kW</span>' +
-                '<span class="compare-time tabular-nums">' + timeLabel + '</span>' +
-                '<span class="compare-clock tabular-nums">' + clockLabel + '</span>' +
-              '</button>'
-            );
-          }).join('');
+          compareCards.forEach(function (card) {
+            const isActive = Math.abs(card.speed - state.powerKw) < 0.01;
+            const speedHours = card.speed > 0 ? (m.totalKwh / card.speed) : 0;
+            const cardDate = m.isDepartMode
+              ? new Date(m.anchorDate.getTime() - speedHours * 3600000)
+              : new Date(m.anchorDate.getTime() + speedHours * 3600000);
+            const cardLate = m.isDepartMode && m.deltaPercent > 0 && cardDate.getTime() < m.now.getTime();
+            const dayDiff = getDayDiff(cardDate, m.now);
+
+            card.btn.classList.toggle('active', isActive);
+            card.btn.classList.toggle('is-late', cardLate);
+            card.btn.setAttribute('aria-pressed', String(isActive));
+
+            if (m.deltaPercent === 0) {
+              card.timeEl.textContent = '0m';
+              card.clockEl.textContent = 'Ready';
+            } else if (cardLate) {
+              card.timeEl.textContent = formatDuration(speedHours);
+              card.clockEl.textContent = 'Past due';
+            } else {
+              card.timeEl.textContent = formatDuration(speedHours);
+              card.clockEl.innerHTML =
+                formatTime12h(cardDate) +
+                (dayDiff > 0 ? '<span class="compare-day-tag">+' + dayDiff + 'd</span>' : '');
+            }
+          });
+
+          // 6. Petrol Savings Bar
+          el.savingsText.innerHTML = 'Savings vs Petrol Car: <strong>' + formatCurrency(m.savings) + '</strong>';
+
+          // 7. Sync Settings Sheet Controls
+          if (document.activeElement !== el.effInput) {
+            el.effInput.value = String(state.efficiencyKmPerKwh);
+          }
+          if (document.activeElement !== el.petrolPriceInput) {
+            el.petrolPriceInput.value = String(state.petrolPrice);
+          }
+          if (document.activeElement !== el.petrolMileageInput) {
+            el.petrolMileageInput.value = String(state.petrolMileage);
+          }
         }
 
         // ============================================================
-        // State Updaters & Event Listeners
+        // Actions
         // ============================================================
         function setCurrentSoc(nextVal) {
-          const clamped = clamp(Math.round(nextVal), 0, 100);
-          state.currentSoc = clamped;
-          if (state.targetSoc < state.currentSoc) {
-            state.targetSoc = state.currentSoc;
-          }
+          state.currentSoc = clamp(Math.round(nextVal), 0, 100);
+          if (state.targetSoc < state.currentSoc) state.targetSoc = state.currentSoc;
           saveState();
           render();
         }
 
         function setTargetSoc(nextVal) {
-          const clamped = clamp(Math.round(nextVal), 0, 100);
-          state.targetSoc = clamped;
-          if (state.currentSoc > state.targetSoc) {
-            state.currentSoc = state.targetSoc;
-          }
+          state.targetSoc = clamp(Math.round(nextVal), 0, 100);
+          if (state.currentSoc > state.targetSoc) state.currentSoc = state.targetSoc;
           saveState();
           render();
         }
@@ -1175,7 +2100,67 @@
           render();
         }
 
-        // Slider range inputs
+        function openSheet() {
+          el.sheetBackdrop.classList.add('open');
+          el.settingsSheet.classList.add('open');
+        }
+
+        function closeSheet() {
+          el.sheetBackdrop.classList.remove('open');
+          el.settingsSheet.classList.remove('open');
+        }
+
+        function copySummary() {
+          const m = computeMetrics();
+          const lines = [
+            'e Vitara (' + BATTERY_CAPACITY_KWH + ' kWh) Charge Plan',
+            state.currentSoc + '% → ' + state.targetSoc + '% (+' + m.deltaPercent + '% · ' + m.totalKwh.toFixed(1) + ' kWh' + (state.includeLoss ? ' incl. 10% loss' : '') + ')',
+            'Time: ' + formatDuration(m.durationHours) + ' @ ' + state.powerKw.toFixed(1) + ' kW',
+            m.isDepartMode
+              ? 'Plug in by: ' + (m.isLate ? 'Past due' : formatTime12h(m.primaryDate) + ' (' + formatDayBadge(m.primaryDate, m.now) + ')') + ' for ' + formatTime12h(m.anchorDate)
+              : 'Ready by: ' + formatTime12h(m.primaryDate) + ' (' + formatDayBadge(m.primaryDate, m.now) + ')',
+            'Est. cost: ' + formatCurrency(m.estimatedCost) + ' (@ ₹' + state.tariff + '/kWh)',
+            'Est. range: ~' + m.targetRangeKm + ' km (+' + m.addedRangeKm + ' km)'
+          ];
+          const text = lines.join('\n');
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('Copied charge plan');
+              buzz(10);
+            }).catch(function () {
+              fallbackCopy(text);
+            });
+          } else {
+            fallbackCopy(text);
+          }
+        }
+
+        function fallbackCopy(text) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Copied charge plan');
+          } catch (err) {
+            showToast('Copy unavailable');
+          }
+          document.body.removeChild(ta);
+        }
+
+        // ============================================================
+        // Event Listeners
+        // ============================================================
+        el.copyBtn.addEventListener('click', copySummary);
+        el.settingsBtn.addEventListener('click', openSheet);
+        el.savingsBar.addEventListener('click', openSheet);
+        el.closeSheetBtn.addEventListener('click', closeSheet);
+        el.sheetBackdrop.addEventListener('click', closeSheet);
+
         el.currentSocRange.addEventListener('input', function (e) {
           setCurrentSoc(parseFloat(e.target.value));
         });
@@ -1186,27 +2171,51 @@
           setPowerKw(parseFloat(e.target.value));
         });
 
-        // Stepper buttons
-        el.currentMinusBtn.addEventListener('click', function () {
-          setCurrentSoc(state.currentSoc - 5);
-        });
-        el.currentPlusBtn.addEventListener('click', function () {
-          setCurrentSoc(state.currentSoc + 5);
-        });
-        el.targetMinusBtn.addEventListener('click', function () {
-          setTargetSoc(state.targetSoc - 5);
-        });
-        el.targetPlusBtn.addEventListener('click', function () {
-          setTargetSoc(state.targetSoc + 5);
-        });
-        el.powerMinusBtn.addEventListener('click', function () {
-          setPowerKw(state.powerKw - 0.5);
-        });
-        el.powerPlusBtn.addEventListener('click', function () {
-          setPowerKw(state.powerKw + 0.5);
+        el.currentMinusBtn.addEventListener('click', function () { setCurrentSoc(state.currentSoc - 5); });
+        el.currentPlusBtn.addEventListener('click', function () { setCurrentSoc(state.currentSoc + 5); });
+        el.targetMinusBtn.addEventListener('click', function () { setTargetSoc(state.targetSoc - 5); });
+        el.targetPlusBtn.addEventListener('click', function () { setTargetSoc(state.targetSoc + 5); });
+        el.powerMinusBtn.addEventListener('click', function () { setPowerKw(state.powerKw - 0.5); });
+        el.powerPlusBtn.addEventListener('click', function () { setPowerKw(state.powerKw + 0.5); });
+
+        el.presetChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            const val = parseInt(chip.getAttribute('data-target'), 10);
+            if (!Number.isNaN(val)) {
+              buzz(8);
+              setTargetSoc(val);
+            }
+          });
         });
 
-        // Inline tariff input
+        el.scheduleModeBtn.addEventListener('click', function () {
+          buzz(8);
+          if (state.scheduleMode === 'start') {
+            state.scheduleMode = 'depart';
+            state.customTime = '07:00';
+            el.startTimeInput.value = '07:00';
+          } else {
+            state.scheduleMode = 'start';
+            state.customTime = '';
+            el.startTimeInput.value = '';
+          }
+          render();
+        });
+
+        el.startTimeInput.addEventListener('input', function (e) {
+          state.customTime = e.target.value || '';
+          render();
+        });
+        el.startTimeInput.addEventListener('change', function (e) {
+          state.customTime = e.target.value || '';
+          render();
+        });
+        el.resetNowBtn.addEventListener('click', function () {
+          state.customTime = '';
+          el.startTimeInput.value = '';
+          render();
+        });
+
         el.tariffInput.addEventListener('input', function (e) {
           const val = parseFloat(e.target.value);
           state.tariff = (!Number.isNaN(val) && val >= 0) ? val : 0;
@@ -1214,46 +2223,97 @@
           render();
         });
 
-        // Custom start time picker & reset button
-        el.startTimeInput.addEventListener('input', function (e) {
-          state.customStartTime = e.target.value || '';
-          render();
-        });
-        el.startTimeInput.addEventListener('change', function (e) {
-          state.customStartTime = e.target.value || '';
-          render();
-        });
-        el.resetNowBtn.addEventListener('click', function () {
-          state.customStartTime = '';
-          el.startTimeInput.value = '';
-          render();
-        });
-
-        // +10% AC loss toggle
         el.lossToggleBtn.addEventListener('click', function () {
+          buzz(8);
           state.includeLoss = !state.includeLoss;
           saveState();
           render();
         });
 
-        // Quick Comparison card click delegation
         el.compareGrid.addEventListener('click', function (e) {
           const card = e.target.closest('.compare-card');
           if (!card) return;
           const kw = parseFloat(card.getAttribute('data-kw'));
           if (!Number.isNaN(kw)) {
+            buzz(8);
             setPowerKw(kw);
           }
         });
 
-        // Live clock refresh every 30 seconds when Start is set to "Now"
-        setInterval(function () {
-          if (!state.customStartTime) {
+        // Settings sheet controls
+        el.effInput.addEventListener('input', function (e) {
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val) && val >= 2 && val <= 15) {
+            state.efficiencyKmPerKwh = val;
+            saveState();
             render();
           }
+        });
+
+        el.effChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            const val = parseFloat(chip.getAttribute('data-eff'));
+            if (!Number.isNaN(val)) {
+              state.efficiencyKmPerKwh = val;
+              el.effInput.value = String(val);
+              saveState();
+              render();
+            }
+          });
+        });
+
+        el.petrolPriceInput.addEventListener('input', function (e) {
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val) && val >= 0) {
+            state.petrolPrice = val;
+            saveState();
+            render();
+          }
+        });
+
+        el.petrolMileageInput.addEventListener('input', function (e) {
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val) && val >= 1) {
+            state.petrolMileage = val;
+            saveState();
+            render();
+          }
+        });
+
+        el.resetDefaultsBtn.addEventListener('click', function () {
+          Object.assign(state, DEFAULTS);
+          el.startTimeInput.value = '';
+          saveState();
+          render();
+          closeSheet();
+          showToast('Reset to defaults');
+        });
+
+        // Keyboard shortcuts (ignored when typing in inputs)
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeSheet();
+            return;
+          }
+          const tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+          if (e.key >= '1' && e.key <= '4') {
+            setPowerKw(COMPARE_SPEEDS[parseInt(e.key, 10) - 1]);
+          } else if (e.key === 'l' || e.key === 'L') {
+            state.includeLoss = !state.includeLoss;
+            saveState();
+            render();
+          } else if (e.key === 'c' || e.key === 'C') {
+            copySummary();
+          }
+        });
+
+        // Live clock refresh every 30s when in Start: Now or Depart mode
+        setInterval(function () {
+          if (!state.customTime || state.scheduleMode === 'depart') render();
         }, 30000);
 
-        // Initial load & render
         loadState();
         render();
       }
